@@ -1,0 +1,22 @@
+{
+ "name": "PC Bench",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Bench.fbx"
+  },
+  {
+   "key": "size",
+   "value": "3"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  }
+ ]
+}

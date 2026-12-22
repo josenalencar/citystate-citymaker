@@ -1,0 +1,26 @@
+{
+ "name": "PC Cab yellow",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Cab yellow.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  },
+  {
+   "key": "far",
+   "value": "props/PC Cab yellow far.fbx"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "name": "PC Fence steel",
+ "category": "fence",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Fence steel.fbx"
+  }
+ ]
+}

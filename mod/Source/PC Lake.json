@@ -1,0 +1,22 @@
+{
+ "name": "PC Lake",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Lake.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "name": "PC Clock tower",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Clock tower.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  }
+ ]
+}

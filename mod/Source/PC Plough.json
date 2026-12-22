@@ -1,0 +1,26 @@
+{
+ "name": "PC Plough",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Plough.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  },
+  {
+   "key": "noShadows",
+   "value": "true"
+  }
+ ]
+}

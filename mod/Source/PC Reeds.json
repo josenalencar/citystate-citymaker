@@ -1,0 +1,22 @@
+{
+ "name": "PC Reeds",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Reeds.fbx"
+  },
+  {
+   "key": "size",
+   "value": "4"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  }
+ ]
+}

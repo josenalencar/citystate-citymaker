@@ -1,0 +1,26 @@
+{
+ "name": "PC Fishing boat",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Fishing boat.fbx"
+  },
+  {
+   "key": "size",
+   "value": "4"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  },
+  {
+   "key": "far",
+   "value": "props/PC Fishing boat far.fbx"
+  }
+ ]
+}

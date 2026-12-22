@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build: dotnet build -c Release -p:GameManaged="<the game's ..._Data/Managed folder>" -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework><LangVersion>9.0</LangVersion><DebugType>none</DebugType><Deterministic>true</Deterministic><AssemblyName>SceneryStudio</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies><GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <Target Name="NeedGame" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(GameManaged)/Assembly-CSharp.dll')"><Error Text="Set GameManaged to the game's ..._Data/Managed folder" /></Target>
+  <ItemGroup>
+    <Compile Include="*.cs;../core/*.cs" />
+    <Reference Include="$(GameManaged)/*.dll" Exclude="$(GameManaged)/System*.dll;$(GameManaged)/mscorlib.dll;$(GameManaged)/netstandard.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

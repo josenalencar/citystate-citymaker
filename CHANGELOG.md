@@ -1,0 +1,18 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-22
+
+First release, made for Citystate Metropolis Early Access v1.2.
+
+### Added
+
+- 21 kinds of places with 80 designs, laid out for the outline you draw.
+- Drawing point by point or with a brush, with a full preview before you build.
+- Preview that follows slopes and hides existing trees until you build or cancel.
+- Entrances you can drag along the road, and fences you can switch.
+- Farms, yards and retail parks that work as workplaces, and car parks that cars use.
+- One click with the bulldozer removes a whole place.
+
+[1.0.0]: https://github.com/josenalencar/citystate-citymaker/releases/tag/v1.0.0

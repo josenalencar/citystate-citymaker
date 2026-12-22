@@ -1,0 +1,12 @@
+# build output and anything exported from the game never goes in the repository
+bin/
+obj/
+*.csmpkg
+*.dll
+*.pdb
+build-report.json
+mod/Source/props/
+mod/Source/Templates/
+mod/Source/Previews/
+__pycache__/
+.DS_Store

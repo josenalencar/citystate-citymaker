@@ -1,0 +1,30 @@
+{
+ "name": "PC Rice",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Rice.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  },
+  {
+   "key": "far",
+   "value": "props/PC Rice far.fbx"
+  },
+  {
+   "key": "noShadows",
+   "value": "true"
+  }
+ ]
+}

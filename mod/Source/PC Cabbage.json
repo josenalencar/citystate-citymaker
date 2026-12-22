@@ -1,0 +1,30 @@
+{
+ "name": "PC Cabbage",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Cabbage.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  },
+  {
+   "key": "far",
+   "value": "props/PC Cabbage far.fbx"
+  },
+  {
+   "key": "noShadows",
+   "value": "true"
+  }
+ ]
+}

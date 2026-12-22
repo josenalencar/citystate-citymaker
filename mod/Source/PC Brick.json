@@ -1,0 +1,26 @@
+{
+ "name": "PC Brick",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Brick.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  },
+  {
+   "key": "far",
+   "value": "props/PC Brick far.fbx"
+  }
+ ]
+}

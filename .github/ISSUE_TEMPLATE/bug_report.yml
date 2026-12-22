@@ -1,0 +1,18 @@
+name: Bug report
+description: Something looks wrong or does not work
+labels: [bug]
+body:
+  - type: textarea
+    attributes: {label: What happened, description: What you did and what you saw. A screenshot helps a lot.}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Kind of place and design, placeholder: "Farm, Wheat farm"}
+  - type: input
+    attributes: {label: Area, description: Rough size, and whether it was on a slope or next to water, placeholder: "120 x 90 m, on a hill"}
+  - type: input
+    attributes: {label: Versions, placeholder: "Citymaker 1.0.0, game Early Access v1.2, Windows 11"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Other mods you use}
+  - type: textarea
+    attributes: {label: Log, description: "Lines with [Code Mod: Citymaker] from the game's Player.log. Check that they contain nothing private before you paste them.", render: text}

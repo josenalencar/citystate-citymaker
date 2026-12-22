@@ -1,0 +1,30 @@
+{
+ "name": "PC Canola",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Canola.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  },
+  {
+   "key": "far",
+   "value": "props/PC Canola far.fbx"
+  },
+  {
+   "key": "noShadows",
+   "value": "true"
+  }
+ ]
+}
