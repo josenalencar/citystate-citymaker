@@ -22,7 +22,7 @@ def tower(m, x, y, z, roof_, post='signblue', s=1.7):   # platform on four posts
     m.box(roof_, (x, y, top - .02), (s * 1.2, s * 1.2, .06))
 def bars(m, c, x0, y0, x1, y1, z, h=.8, n=7):
     tube(m, c, (x0, y0, z + h), (x1, y1, z + h), .035, 8); tube(m, c, (x0, y0, z + .12), (x1, y1, z + .12), .025, 8); [tube(m, c, (x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, z + .12), (x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, z + h), .018, 6) for k in range(n + 1)]
-PAL.update({'rubb': (.13, .36, .52), 'rubg': (.36, .52, .24), 'rubo': (.78, .42, .16), 'pondw': (.07, .17, .17)})
+PAL.update({'rubb': (.13, .36, .52), 'rubg': (.36, .52, .24), 'rubo': (.78, .42, .16), 'pondw': (.07, .17, .17), 'rubs': (.62, .54, .42)})
 # playground, 20 x 15 m
 m = M(); blob(m, 'rubb', 0, 0, 9.4, 6.9, -.2, .07, 3); blob(m, 'rubg', -5.2, 1.4, 3.6, 3.9, 0, .085, 5); blob(m, 'rubo', 5.6, -2.6, 2.7, 2.6, 0, .085, 8); blob(m, 'rubg', 6.0, 3.4, 1.9, 1.7, 0, .085, 9)
 tower(m, -1.2, 1.2, 1.5, 'signred'); tower(m, 2.2, 1.6, 2.3, 'sun'); tower(m, -1.0, 4.4, 1.9, 'signgreen')
@@ -40,7 +40,7 @@ m.cyl('steel', (6.0, 3.4, .3), .09, .5, 'Z', 12); m.cyl('sun', (6.0, 3.4, .42), 
 for x, y, k in ((-3.6, -4.2, 'signred'), (-2.6, -4.9, 'sun')): tube(m, 'steel', (x, y, .05), (x, y, .45), .06, 10); m.box(k, (x, y, .62), (.22, .75, .32)); m.box('dark', (x, y + .1, .8), (.26, .3, .06)); m.box(k, (x, y - .42, .85), (.16, .2, .3))
 m.save('PC Play ground')
 # splash pad: round coloured floor with a dark wet middle, arches, a tipping bucket, jets
-m = M(); m.cyl('ashlar', (0, 0, -.04), 6.9, .2, 'Z', 64); m.cyl('rubb', (0, 0, -.03), 6.3, .22, 'Z', 64); blob(m, 'teal', .3, -.2, 4.6, 4.3, 0, .095, 4); blob(m, 'rubo', -3.6, 3.0, 1.2, 1.1, 0, .105, 6); blob(m, 'rubg', 3.5, 3.2, 1.3, 1.0, 0, .105, 7)
+m = M(); m.cyl('ashlar', (0, 0, -.04), 6.9, .2, 'Z', 64); m.cyl('rubs', (0, 0, -.03), 6.3, .22, 'Z', 64); blob(m, 'pondw', .3, -.2, 4.6, 4.3, 0, .095, 4); blob(m, 'rubo', -3.6, 3.0, 1.2, 1.1, 0, .105, 6); blob(m, 'rubg', 3.5, 3.2, 1.3, 1.0, 0, .105, 7)
 for k, (c, R0) in enumerate((('signred', 1.7), ('sun', 1.4), ('signblue', 1.15))):
     y = -2.6 + k * 1.3; P_ = [(-1.4 + R0 * math.cos(R(a)), y, R0 * 1.45 * math.sin(R(a))) for a in range(0, 181, 12)]; [tube(m, c, p, q, .075, 10) for p, q in zip(P_, P_[1:])]
 tube(m, 'signblue', (2.8, .6, .1), (2.8, .6, 3.6), .11, 14); tube(m, 'signblue', (2.8, .6, 3.6), (1.7, .6, 3.6), .08, 12); m.cyl('signred', (1.6, .6, 3.3), .42, .75, 'Z', 24); m.cyl('sun', (1.6, .6, 3.66), .46, .06, 'Z', 24)
