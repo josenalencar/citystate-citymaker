@@ -198,3 +198,6 @@ m.save('PC Goal')
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places2.py')).read())
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trucks.py')).read())
+
+# ---- walls and stairs, retail parks: each starts from this file's helpers in its own namespace
+for f_ in ('terraces.py', 'retail.py'): p_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), f_); exec(compile(open(p_).read(), p_, 'exec'), {'__file__': p_, '__name__': f_})
