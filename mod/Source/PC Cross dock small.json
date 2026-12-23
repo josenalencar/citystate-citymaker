@@ -1,0 +1,22 @@
+{
+ "name": "PC Cross dock small",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Cross dock small.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  }
+ ]
+}
