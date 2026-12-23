@@ -17,10 +17,10 @@ for c in range(4):   # oil: one soaked middle, drips round it
     put(1, c, (.045, .042, .038), np.maximum(.62 * sm(0, .42, f), d * .6) * (.8 + .12 * noise(5)))
 def band(x, m, w): return sm(w, w * .72, abs(x - m))
 worn = np.clip(.62 + .28 * fbm(26), .08, 1); tread = .82 + .18 * np.sign(np.sin(yy * np.pi * 34))
-t = sum(band(xx, m, .085) for m in (-.62, -.40, .40, .62)); put(2, 0, (.05, .048, .045), t * worn * tread * .55)                     # lorry, twin tyres
-t = sum(band(xx, m, .10) for m in (-.6, .6)) ; put(2, 1, (.06, .057, .053), t * worn * tread * .42)                                 # car
-rad = np.hypot(xx + 1, yy + 1); fade = sm(0, .25, np.arctan2(yy + 1, xx + 1)) * sm(1.5708, 1.32, np.arctan2(yy + 1, xx + 1)); t = sum(band(rad, m, .035) for m in (1.12, 1.21, 1.62, 1.71)); put(2, 2, (.05, .048, .045), t * fade * worn * .6)   # quarter turn
-t = np.maximum(sum(band(xx, m, .09) for m in (-.5, .5)), 0) * sm(-.95, -.3, yy) * sm(1, .7, yy); put(2, 3, (.03, .03, .03), t * np.clip(.75 + .2 * noise(7), 0, 1) * .75)   # braking
+t = sum(band(xx, m, .085) for m in (-.62, -.40, .40, .62)); put(2, 0, (.012, .012, .012), t * (.35 + .65 * worn) * tread * .95)                     # lorry, twin tyres
+t = sum(band(xx, m, .10) for m in (-.6, .6)) ; put(2, 1, (.014, .014, .014), t * (.3 + .7 * worn) * tread * .8)                                 # car
+rad = np.hypot(xx + 1, yy + 1); fade = sm(0, .25, np.arctan2(yy + 1, xx + 1)) * sm(1.5708, 1.32, np.arctan2(yy + 1, xx + 1)); t = sum(band(rad, m, .035) for m in (1.12, 1.21, 1.62, 1.71)); put(2, 2, (.012, .012, .012), t * fade * (.35 + .65 * worn) * .92)   # quarter turn
+t = np.maximum(sum(band(xx, m, .09) for m in (-.5, .5)), 0) * sm(-.95, -.3, yy) * sm(1, .7, yy); put(2, 3, (.01, .01, .01), t * np.clip(.75 + .2 * noise(7), 0, 1) * .92)   # braking
 def streaks(n, lo, hi):
     a = np.zeros((S, S)); v = (yy + 1) / 2; X = np.arange(S)
     for _ in range(n):
