@@ -10,11 +10,11 @@ public struct V { public float x, z; public V(float a, float b) { x = a; z = b; 
 public enum Ground : byte { None, Lawn, Wild, Gravel, Sand }
 public enum Style { Natural, Formal, Plaza, Farm, Parking, Marina, Riverside, Beach, Sports, Depot, Retail, Camp, Golf, Cemetery, Solar, Wind }
 public class Path { public List<V> pts; public float width; public bool closed; public string kind; }
-public class Prop { public bool step, flat, wet, over, still; public string name; public V p; public float yaw, w, d, lift; }   // yaw: degrees, clockwise from +z; w across, d along the facing direction
+public class Prop { public bool step, flat, wet, over, still, load; public string name; public V p; public float yaw, w, d, lift; }   // yaw: degrees, clockwise from +z; w across, d along the facing direction
 public class Tree { public V p; public int species; }
 public class Room { public string kind; public V c; public float r; }
 public class Site { public List<V> ring; public List<int> frontage; public int seed; public Style style; public Func<V, bool> water, taken; public Func<V, float> height, terrain; public string variant = ""; public List<V> entries = new(); public bool fence; }   // frontage: ring edges that face a road
-public class Plan { public Terraces steps; public float level; public V tilt, middle; /* a gentle slope: metres up per metre along x and z, measured from the middle */ public float Rise(V p) => steps == null ? V.Dot(tilt, p - middle) : steps.Rise(p); public float Rise(Prop p) => steps == null ? V.Dot(tilt, p.p - middle) : p.still ? steps.Foot(p.p) : steps.Rise(p.p); public bool sloping; public int gw, gh; public float ox, oz; public Ground[] ground; public List<Path> paths = new(); public List<Prop> props = new(); public List<Tree> trees = new(); public List<Room> rooms = new();
+public class Plan { public Func<List<List<(V p, float h)>>> ways; /* asked for only when the place is built */ public Terraces steps; public float level; public V tilt, middle; /* a gentle slope: metres up per metre along x and z, measured from the middle */ public float Rise(V p) => steps == null ? V.Dot(tilt, p - middle) : steps.Rise(p); public float Rise(Prop p) => steps == null ? V.Dot(tilt, p.p - middle) : p.still ? steps.Foot(p.p) : steps.Rise(p.p); public bool sloping; public int gw, gh; public float ox, oz; public Ground[] ground; public List<Path> paths = new(); public List<Prop> props = new(); public List<Tree> trees = new(); public List<Room> rooms = new();
   public List<V> gates = new(); public List<List<V>> hedges = new(), walls = new(), rails = new(); public float area; public string error, note; public List<(V p, float yaw)> cars = new(), bays = new(); public float inward; public Work work; public List<(V p, float yaw)> docks = new(); public List<V> service = new(); /* free docks behind the stores, and the corners of the way there from the gate */ public List<Herd> herds = new(); public List<List<V>> border = new(); }
 
 class Heap { readonly List<(float k, int v)> a = new();
@@ -26,7 +26,7 @@ public partial class Planner {
   bool[] inside; float[] edge, path; V focal; float plazaR, inradius; Room meadow; int W, H; uint salt;
   Planner(Site site) { s = site; rnd = new Random(site.seed); salt = (uint)site.seed * 2654435761u; formal = site.style == Style.Formal; }
   public static bool RawSlabs;   // only the slope check sets it, to compare
-  public static Plan Make(Site site) { var p = new Planner(site); p.SetLook(); p.Run(); if (p.look != "") p.o.note = p.look + (string.IsNullOrEmpty(p.o.note) ? "" : ": " + p.o.note); if (p.o.error == null && !RawSlabs) p.EvenOut(); p.Border(); return p.o; }
+  public static Plan Make(Site site) { var p = new Planner(site); p.SetLook(); p.Run(); if (p.look != "") p.o.note = p.look + (string.IsNullOrEmpty(p.o.note) ? "" : ": " + p.o.note); if (p.o.error == null && !RawSlabs) p.EvenOut(); p.Border(); p.o.ways = p.Ways; return p.o; }
 
   // ---- geometry helpers
   float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
