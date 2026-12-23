@@ -35,11 +35,12 @@ public partial class Planner {
 
   void Plaza() {
     var (a, b, c, d) = Extent(); float y = Yaw(N); var (fu, fv) = (U_(focal), V_(focal)); Gates(); if (o.error != null) return; bool market = s.variant == "market", pond = Is("Pond"), garden = Is("Garden"), grove = Is("grove"), monument = Is("Monument"), cafes = Is("Café"), quiet = Is("Quiet");
+    if (!Terrace(pond ? (inradius > 15 ? 13 : 9) : market ? 6 : quiet ? 4 : Math.Clamp(inradius * .3f, 4, 8) + 1.6f)) return;
     int Cu(V p) => (int)MathF.Round((U_(p) - fu) / 4); int Cv(V p) => (int)MathF.Round((V_(p) - fv) / 4); V At4(int i, int j) => L(fu + i * 4, fv + j * 4);
     bool Walk(V p, float w = 2.2f) => o.gates.Any(g => V.Dist(Near(g, focal, p), p) < w); // the straight walk from every entrance stays free
     // lawns are whole 4 m cells left out of the paving
     var pondName = inradius > 15 ? "PC Pond" : "PC Pond small"; int pu = inradius > 15 ? 3 : 2, pv = inradius > 15 ? 2 : 1; if (pond && inradius < 9) pond = false;
-    bool Lawn(int i, int j) { var q = At4(i, j); if (EdgeAt(q) < (garden ? 6.5f : 4)) return false; if (pond) return Math.Abs(i) <= pu && Math.Abs(j) <= pv; if (garden) return i != 0 && j != 0 && !(Math.Abs(i) <= 1 && Math.Abs(j) <= 1) && i % 5 != 0 && j % 5 != 0 && !Walk(q, 3.4f); return false; }
+    bool Lawn(int i, int j) { var q = At4(i, j); if (steps != null && (steps.Bridged(q, 2.2f) || steps.Bridged(q + steps.up * 2, 2.2f))) return false; if (EdgeAt(q) < (garden ? 6.5f : 4)) return false; if (pond) return Math.Abs(i) <= pu && Math.Abs(j) <= pv; if (garden) return i != 0 && j != 0 && !(Math.Abs(i) <= 1 && Math.Abs(j) <= 1) && i % 5 != 0 && j % 5 != 0 && !Walk(q, 3.4f); return false; }
     string Slab(V p) { int i = Cu(p), j = Cv(p); string main = grove || monument || Is("Brick") || cafes && s.seed % 2 == 0 ? "PC Brick" : "PC Paving"; if (quiet) return main; if (monument) return Math.Max(Math.Abs(i), Math.Abs(j)) % 3 == 2 ? "PC Band" : main; if (cafes) return (i % 3 + 3) % 3 == 1 ? "PC Band" : main; if (garden || pond) { for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (Lawn(i + x, j + z)) return "PC Band"; return main; } if (grove) return main; return ((i % 4) + 4) % 4 == 0 || ((j % 4) + 4) % 4 == 0 ? "PC Band" : main; }
     if (Cover(Slab, 4, 1, fu - 2 - 4 * MathF.Ceiling((fu - 2 - a) / 4), b, fv - 2 - 4 * MathF.Ceiling((fv - 2 - c) / 4), d, .02f, (p, _) => !Lawn(Cu(p), Cv(p))) <= 0) { o.error = "too small or too narrow"; return; }
     Fill(p => EdgeAt(p) > 1.5f ? Lawn(Cu(p), Cv(p)) ? Ground.Lawn : Ground.Gravel : Ground.None); plazaR = Math.Clamp(inradius * .3f, 4, 8);

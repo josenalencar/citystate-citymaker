@@ -4,14 +4,14 @@ using System; using System.Collections.Generic; using System.Linq; using Harmony
 partial class StudioTool {
   const float Over = .12f;
   // the surface the preview lies on: the level it will get, or today's ground where that is higher
-  float Top(float x, float z) => K.level ? Mathf.Max(plane, H(new Vector3(x, 0, z))) + Over : H(new Vector3(x, 0, z));
+  float Top(float x, float z) => K.level ? Mathf.Max(plane + (plan == null ? 0 : plan.Rise(new V(x, z))), H(new Vector3(x, 0, z))) + Over : H(new Vector3(x, 0, z));
   Vector3 Drape(V p) { var v = At(p, false); if (K.level) v.y = Top(p.x, p.z); return v; }
   // a piece of the preview: flat ones lean with the hill, the others stand clear of it
   void GhostOn(Prop p, GameObject pf, Vector3 at, float yaw) {
-    Ghost(pf, at, yaw); if (!K.level || p.wet) return; var t = ghosts[ghosts.Count - 1].transform; float hx = Mathf.Max(p.w / 2, .3f), hz = Mathf.Max(p.d / 2, .3f); var q = Quaternion.Euler(0, yaw, 0);
+    Ghost(pf, at, yaw); if (!K.level || p.wet) return; var t = ghosts[ghosts.Count - 1].transform; float floor = plane + plan.Rise(p); if (p.still) { t.position = at + Vector3.up * Over; return; } float hx = Mathf.Max(p.w / 2, .3f), hz = Mathf.Max(p.d / 2, .3f); var q = Quaternion.Euler(0, yaw, 0);
     float S(float a, float b) { var v = at + q * new Vector3(a * hx, 0, b * hz); return Top(v.x, v.z); }
-    if (p.flat || hx > 14 && p.name != "PC Stadium") { float e = S(1, 0), w = S(-1, 0), n = S(0, 1), s = S(0, -1), c = S(0, 0); var up = new Vector3(-(e - w) / (2 * hx), 1, -(n - s) / (2 * hz)).normalized; at.y += Mathf.Max(c, (e + w + n + s) / 4) - plane; t.SetPositionAndRotation(at, q * Quaternion.FromToRotation(Vector3.up, up)); return; }
-    float high = plane + Over; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) high = Mathf.Max(high, S(a * .9f, b * .9f)); at.y += high - plane; t.position = at; }
+    if (p.flat || hx > 14 && p.name != "PC Stadium") { float e = S(1, 0), w = S(-1, 0), n = S(0, 1), s = S(0, -1), c = S(0, 0); var up = new Vector3(-(e - w) / (2 * hx), 1, -(n - s) / (2 * hz)).normalized; at.y += Mathf.Max(c, (e + w + n + s) / 4) - floor; t.SetPositionAndRotation(at, q * Quaternion.FromToRotation(Vector3.up, up)); return; }
+    float high = floor + Over; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) high = Mathf.Max(high, S(a * .9f, b * .9f)); at.y += high - floor; t.position = at; }
 
   // ---- wild growth inside the outline is not drawn while the preview stands; nothing about the city changes
   struct Plant0 { public TerrainID id; public Vector2 pos; public int cell, slot; public byte kind; public VPIGPackedMatrix m; }

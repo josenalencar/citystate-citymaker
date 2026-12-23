@@ -14,7 +14,7 @@ public partial class Planner {
   void Special() {
     Frame(); if (s.style is Style.Marina or Style.Riverside or Style.Beach) { if (!Shore()) { o.error = "needs water inside the area"; return; } }
     switch (s.style) { case Style.Plaza: Plaza(); break; case Style.Farm: Farm(); break; case Style.Parking: Parking(1e9f); break; case Style.Marina: Marina(); break; case Style.Riverside: Riverside(); break; case Style.Beach: Beach(); break; case Style.Sports: Sports(); break; case Style.Retail: Retail(); break; case Style.Camp: Camp(); break; case Style.Golf: Golf(); break; case Style.Cemetery: Cemetery(); break; case Style.Solar: Solar(); break; case Style.Wind: Wind(); break; default: Depot(); break; }
-    if (o.error == null) Lamps();
+    if (o.error == null) Lamps(); Released();
   }
   void Frame() { float best = -1; int k = s.frontage.Count > 0 ? s.frontage[0] : 0; foreach (int i in s.frontage) { float l = V.Dist(s.ring[i], s.ring[(i + 1) % s.ring.Count]); if (l > best) { best = l; k = i; } } if (Chosen) k = Enumerable.Range(0, s.ring.Count).OrderBy(i => V.Dist(Near(s.ring[i], s.ring[(i + 1) % s.ring.Count], s.entries[0]), s.entries[0])).First(); U = (s.ring[(k + 1) % s.ring.Count] - s.ring[k]).Norm; N = U.Perp; var m = (s.ring[k] + s.ring[(k + 1) % s.ring.Count]) * .5f; if (!In(m + N * 1.5f)) N = N * -1; front = m; }
   V front; float Yaw(V d) => MathF.Atan2(d.x, d.z) * 180 / MathF.PI;
