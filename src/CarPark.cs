@@ -13,8 +13,7 @@ class CarPark {
   // the street in front of the entrance; looked up again now and then because streets get rebuilt
   internal bool Open() {
     if (Time.unscaledTime - checkedAt < 5 && (road < 0 || RoadManager._.GetRoad(road) != null)) return road >= 0; checkedAt = Time.unscaledTime; int was = road; road = -1;
-    for (float d = 0; d <= 22 && road < 0; d += 1.5f) { var q = gate - inward * d; q.y = Raycaster._.GetTerrainHeightAt(q); road = SGModEdit.RoadAt(q); }
-    var r = RoadManager._.GetRoad(road); if (r == null || r.roadData.RoadMesh().PedestrianStreet) { road = -1; return false; }
+    if (Roads.Near(gate, 20, out var hit, true)) road = hit.road; var r = RoadManager._.GetRoad(road); if (r == null || r.roadData.RoadMesh().PedestrianStreet) { road = -1; return false; }
     percent = Mathf.Clamp(Utils.GetSplinePercentAtPosition(r, gate), .02f, .98f); left = Utils.IsLeftOfSpline(r, percent, gate); door = new LotData { accessAllRoadsIndex = road, accessSplinePercent = percent, center = gate }; if (was != road) SceneryStudio.I.Log($"car park: {holder.Length} bays, entrance on road {road} at {percent:0.00}"); return true; }
   internal LotData Door => door;
   static Vector3 Right(Vector3 d) => new Vector3(d.z, 0, -d.x);

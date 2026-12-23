@@ -72,12 +72,7 @@ public partial class StudioTool {
   static string Size(List<Vector3> l) { float a = 0; for (int i = 0; i < l.Count; i++) { Vector3 p = l[i], q = l[(i + 1) % l.Count]; a += p.x * q.z - q.x * p.z; } return $"{Mathf.Abs(a) / 2:0} m2"; }
   static string Corner(List<Vector3> l, int i, bool loop) { if (!loop && (i <= 0 || i >= l.Count - 1)) return ""; Vector3 a = l[(i + l.Count - 1) % l.Count] - l[i], b = l[(i + 1) % l.Count] - l[i]; a.y = b.y = 0; return Flat(a) < 1 || Flat(b) < 1 ? "" : $"{Vector3.Angle(a, b):0}°"; }
   // a corner put on a road, or within a few metres of one, goes to the edge of its pavement
-  static bool RoadSnap(ref Vector3 p) {
-    if (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) return false; int road = -1; for (float r = 0; r <= 6.1f && road < 0; r += 2) for (int k = 0; k < (r == 0 ? 1 : 12) && road < 0; k++) road = On(p + Quaternion.Euler(0, k * 30, 0) * Vector3.forward * r); if (road < 0 || !SGModEdit.TryGetRoad(road, out var rd)) return false;
-    float best = 1e9f, at = 0; var from0 = p; void Look(float from, float to, float step) { for (float t = Mathf.Max(0, from); t <= Mathf.Min(1, to) + 1e-4f; t += step) { float d = Flat(SGModEdit.PointOn(rd, t) - from0); if (d < best) { best = d; at = t; } } } Look(0, 1, .05f); Look(at - .05f, at + .05f, .01f); Look(at - .01f, at + .01f, .002f);
-    var c = SGModEdit.PointOn(rd, at); var way = SGModEdit.PointOn(rd, Mathf.Min(1, at + .01f)) - SGModEdit.PointOn(rd, Mathf.Max(0, at - .01f)); way.y = 0; if (Flat(way) < .01f) return false; var o = Vector3.Cross(Vector3.up, way.normalized); if (Vector3.Dot(p - c, o) < 0) o = -o; float s = 0; while (s < 30 && On(c + o * s) >= 0) s += 1; if (s >= 30 || s < 1) return false; float a = s - 1; for (int k = 0; k < 4; k++) { float m = (a + s) / 2; if (On(c + o * m) >= 0) a = m; else s = m; }
-    var q = c + o * (s + .4f); q.y = p.y; if (Flat(q - p) > s + 2 || Mathf.Abs(Vector3.Dot(p - c, way.normalized)) > 4) return false; p = q; return true; }
-  static int On(Vector3 v) { v.y = H(v); return SGModEdit.RoadAt(v); }
+  static bool RoadSnap(ref Vector3 p) { if (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt) || !Roads.Near(p, 6, out var h) || h.t < .002f && h.away > 0 || h.t > .998f && h.away > 0) return false; var o = h.edge - h.centre; o.y = 0; var q = h.edge + o.normalized * .4f; q.y = p.y; p = q; return true; }
   void Close() { closed = true; Compose(() => { if (problem == null) Ask(); }); }
   static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude; static float Heading(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
 
