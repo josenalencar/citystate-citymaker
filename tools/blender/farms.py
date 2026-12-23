@@ -16,7 +16,10 @@ for s in (-1, 1):
     [m.box('steel', (s * 6.0, -L_ / 2 + 1.6 + k * 1.25, .75), (1.9, .06, .06)) for k in range(30)]; [m.box('steel', (s * 6.0, -L_ / 2 + 1.6 + k * 1.25, 1.15), (1.9, .06, .06)) for k in range(30)]
     m.box('seam', (s * (W / 4 + 1.2), -L_ / 2 + .1, h - .25), (W / 2 - 2.4, .12, 1.0)); m.box('seam', (s * (W / 4 + 1.2), L_ / 2 - .1, h - .25), (W / 2 - 2.4, .12, 1.0))
 m.box('gsheet', (0, 0, h + rise + .62), (1.7, L_ + 1.4, .1)); [m.box('steel', (s * .5, -L_ / 2 + k * 5, h + rise + .33), (.08, .08, .55)) for s in (-1, 1) for k in range(9)]
-m.box('lum', (0, 0, .36), (1.6, L_ - 4, .3)); m.save('PC Long barn')
+m.box('lum', (0, 0, .36), (1.6, L_ - 4, .3))
+for s in (-1, 1):
+    for k in range(8): y = -L_ / 2 + 2.6 + k * 5; q0, q1 = 2.2, 5.6; zf = lambda q: h + rise - (q - .45) * (rise + .32) / (W / 2 + .45) + .17; v = [(s * q0, y - .55, zf(q0)), (s * q0, y + .55, zf(q0)), (s * q1, y + .55, zf(q1)), (s * q1, y - .55, zf(q1))]; f = m.bm.faces.new([m.bm.verts.new(p) for p in (v[::-1] if s > 0 else v)]); f.material_index = m.mi('pane')
+m.save('PC Long barn')
 # grain bins: four round corrugated bins, their roofs, a tall leg with spouts to each
 m = M(); m.box('concrete', (0, 0, .06), (33, 9.5, .22)); R_ = 3.6
 def bin_(x, r, h):
@@ -38,4 +41,4 @@ for (ra, za), (rb, zb), c in (((r, 0), (r, 2.6), 'ashlar'), ((r, 2.6), (r - .3, 
         t0, t1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n; f = m.bm.faces.new([m.bm.verts.new((q * math.cos(t), q * math.sin(t), z)) for q, t, z in ((ra, t0, za), (ra, t1, za), (rb, t1, zb), (rb, t0, zb))]); f.material_index = m.mi(c); f.smooth = c == 'ashlar'
 [m.cyl('steel', (r * math.cos(6.283 * k / 32), r * math.sin(6.283 * k / 32), 3.1), .035, 1.0, 'Z', 8) for k in range(32)]
 for z in (3.1, 3.58): [tube(m, 'steel', (r * math.cos(6.283 * k / 32), r * math.sin(6.283 * k / 32), z), (r * math.cos(6.283 * (k + 1) / 32), r * math.sin(6.283 * (k + 1) / 32), z), .03, 6) for k in range(32)]
-[m.box('steel', (0, -r - .25 - k * .28, 2.45 - k * .28), (1.0, .28, .06)) for k in range(9)]; [tube(m, 'steel', (s * .5, -r - .1, 2.6), (s * .5, -r - 2.7, 0), .05, 8) for s in (-1, 1)]; tube(m, 'signred', (2, -r - 1, 2.4), (1, -r * .4, 1.8), .09, 12); m.box('signred', (2.05, -r - 1.2, 2.2), (.7, .9, .7)); m.save('PC Slurry tank')
+[m.box('steel', (0, -r - .25 - k * .28, 2.45 - k * .28), (1.0, .28, .06)) for k in range(9)]; [tube(m, 'steel', (s * .5, -r - .1, 2.6), (s * .5, -r - 2.7, 0), .05, 8) for s in (-1, 1)]; tube(m, 'signred', (2, -r - 1, 2.4), (1, -r * .4, 1.8), .09, 12); m.box('signred', (2.05, -r - 1.2, 2.2), (.7, .9, .7)); [m.box('steel', (2.05 + a, -r - 1.2 + b, .95), (.08, .08, 1.9)) for a in (-.28, .28) for b in (-.36, .36)]; m.box('steel', (2.05, -r - 1.2, 1.84), (.8, 1.0, .06)); m.cyl('dark', (2.05, -r - 1.2, 2.66), .22, .3, 'Z', 16); m.save('PC Slurry tank')
