@@ -192,9 +192,7 @@ def lumber(m, x, y, z, w, d, h, r):
     [m.box('dark', (x, y + q * d, z + h / 2), (w + .03, .05, h)) for q in (-.22, .22)]
 m = M(); r = random.Random(3); [lumber(m, x, 0, z, 1.25, 4.2, 1.15, r) for x in (-1.4, 0, 1.4) for z in (.12, 1.42)]; [m.box('wood', (0, y, .06), (4.1, .12, .12)) for y in (-1.5, 1.5)]; m.save('PC Lumber')
 m = M(); grid(m, 'saw', [[(rr * math.cos(a) * (1 + .08 * math.sin(3 * a) + .03 * math.sin(7 * a + 2)), rr * math.sin(a) * (1 + .04 * math.sin(5 * a)), 2.35 * (1 - min(1, rr / 3.12)) ** 1.25 * (1 + .05 * math.sin(5 * a + rr * 2)) * (1 - .25 * math.exp(-(rr / .5) ** 2)) + .05 * math.sin(4 * rr + 9 * a) * min(1, rr) * max(0, 1 - rr / 3) - (.06 if rr > 3 else 0)) for a in [2 * math.pi * (q % 56) / 56 for q in range(57)]] for rr in [.02 + 3.1 * j / 22 for j in range(23)]]); m.save('PC Sawdust')
-m = M(); w, d = 14, 9   # saw shed: open sides, long conveyor with logs going in and planks coming out
-for x in (-7, -3.5, 0, 3.5, 7): [m.box('steel', (x, sy * d / 2, 2.4), (.2, .2, 4.8)) for sy in (-1, 1)]
-roofT = [m.box('gsheet', (0, sy * d / 4 * 1.02, 5.35), (w + 1, d / 2 + .7, .1), 0, R(-sy * 13)) for sy in (-1, 1)]; m.box('concrete', (0, 0, .03), (w, d, .12)); m.box('sheet', (4.5, 2.8, 1.5), (4.4, 2.8, 2.9)); m.box('steel', (-.5, -1, .8), (13, 1.1, .18)); [m.box('dark', (-6 + k * 1.6, -1, .4), (.12, 1.0, .75)) for k in range(8)]; [m.cyl('bark', (-4.6, -1 + q * .5, 1.15), .25, 4.4, 'X', 14) for q in (-.5, .5)]; m.box('signorange', (.4, -1, 1.7), (1.5, 1.9, 1.7)); lumber(m, 5.0, -1, .9, 3.4, .9, .5, r); m.save('PC Saw shed')
+# the saw shed is in timber.py
 
 def words(m, text, c, x, y, z, size, side=-1):   # raised lettering facing -Y (side -1) or +Y
     cu = bpy.data.curves.new('w', 'FONT'); cu.body = text; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = .05; cu.resolution_u = 2; cu.offset = .012 * size; ob = bpy.data.objects.new('w', cu); bpy.context.scene.collection.objects.link(ob); bpy.context.view_layer.update()
