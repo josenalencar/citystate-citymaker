@@ -8,7 +8,7 @@ public partial class Planner {
     (Style.Plaza, "market") => new[] { "Market square", "Brick market", "Flower market" }, (Style.Plaza, _) => new[] { "Fountain square", "Pond square", "Garden square", "Shady grove", "Monument square", "Café square", "Quiet square" },
     (Style.Natural, "reserve") => new[] { "Old forest", "Meadow and ponds", "Pine wood" }, (Style.Natural, _) => new[] { "Lake park", "Play park", "Open lawns", "Flower park", "Woodland park" },
     (Style.Formal, _) => new[] { "Fountain garden", "Obelisk garden", "Statue garden" }, (Style.Sports, _) => new[] { "Sports centre", "Football ground", "Tennis club", "Basketball courts" },
-    (Style.Parking, _) => new[] { "Palm car park", "Solar car park", "Open car park" }, (Style.Retail, _) => new[] { "Palm-lined park", "Solar-roof park", "Café-front park" },
+    (Style.Parking, _) => new[] { "Palm car park", "Solar car park", "Open car park" }, (Style.Retail, _) => new[] { "Palm-lined park", "Café-front park", "Open-lot park", "Solar-roof park" },
     (Style.Marina, _) => new[] { "Mixed marina", "Yacht harbour", "Fishing harbour", "Motorboat marina" }, (Style.Riverside, _) => new[] { "Reed banks", "River promenade", "Fishing decks" },
     (Style.Beach, _) => new[] { "Family beach", "Quiet beach", "Beach club", "Volleyball beach" }, (Style.Depot, "timber") => new[] { "Sawmill", "Log yard", "Lumber yard" }, (Style.Depot, _) => new[] { "Container terminal", "Truck yard", "Mixed terminal" },
     (Style.Camp, _) => new[] { "Mixed campsite", "Tent field", "Caravan park", "Woodland camp" }, (Style.Golf, _) => new[] { "Parkland course", "Links course", "Pine course" }, (Style.Cemetery, _) => new[] { "Conifer avenue", "Lawn cemetery", "Memorial park" },

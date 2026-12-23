@@ -10,7 +10,7 @@ public struct V { public float x, z; public V(float a, float b) { x = a; z = b; 
 public enum Ground : byte { None, Lawn, Wild, Gravel, Sand }
 public enum Style { Natural, Formal, Plaza, Farm, Parking, Marina, Riverside, Beach, Sports, Depot, Retail, Camp, Golf, Cemetery, Solar, Wind }
 public class Path { public List<V> pts; public float width; public bool closed; public string kind; }
-public class Prop { public bool step, flat, wet, over, still; public string name; public V p; public float yaw, w, d; }   // yaw: degrees, clockwise from +z; w across, d along the facing direction
+public class Prop { public bool step, flat, wet, over, still; public string name; public V p; public float yaw, w, d, lift; }   // yaw: degrees, clockwise from +z; w across, d along the facing direction
 public class Tree { public V p; public int species; }
 public class Room { public string kind; public V c; public float r; }
 public class Site { public List<V> ring; public List<int> frontage; public int seed; public Style style; public Func<V, bool> water, taken; public Func<V, float> height, terrain; public string variant = ""; public List<V> entries = new(); public bool fence; }   // frontage: ring edges that face a road

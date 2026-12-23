@@ -24,14 +24,14 @@ def cheek(m, x, y0, y1=.44, w=.5):   # the flank of a stair: two stepped blocks 
 def bowl(m, x, y, z, r=.36, seed=0):
     m.cyl('coping', (x, y, z + .06), r * .55, .12, 'Z', 14); m.cyl('ashlar', (x, y, z + .24), r, .26, 'Z', 18); m.cyl('soil', (x, y, z + .375), r * .86, .02, 'Z', 16); plants(m, x, y, r * 1.1, r * 1.1, z + .38, seed, 9, ('peony', 'purple', 'whitefl'), True, (.34, .5))
 
-m = M(); wall(m, 4); m.save('PC Wall'); m = M(); wall(m, 2); m.save('PC Wall 2'); m = M(); wall(m, 1); m.save('PC Wall 1')
+m = M(); wall(m, 4); m.save('PC Wall'); m = M(); wall(m, 2); m.save('PC Wall 2'); m = M(); wall(m, 1); rail(m, -.5, .5, .22, RISE + .12); m.save('PC Wall 1')
 m = M(); wall(m, 4); rail(m, -2, 2, .22, RISE + .12); m.save('PC Wall rail'); m = M(); wall(m, 2); rail(m, -1, 1, .22, RISE + .12); m.save('PC Wall rail 2')
 # a green wall: a flower bed at the foot, more on top, and leaves hanging over the coping
 for nm, sd, rg in (('PC Wall green', 3, ('whitefl', 'purple', 'grass')), ('PC Wall green 2', 8, ('peony', 'yellowfl', 'grass'))):
     m = M(); wall(m, 4); m.box('ashlar', (0, -.62, .1), (4, 1.0, .72)); m.box('coping', (0, -1.08, .47), (4, .16, .08)); m.box('soil', (0, -.54, .47), (4, .96, .04)); plants(m, 0, -.55, 3.7, .7, .48, sd, 26, rg, True, (.42, .72))
     m.box('ashlar', (0, .86, RISE + .1), (4, .78, .5)); m.box('coping', (0, 1.22, RISE + .37), (4, .14, .06)); m.box('soil', (0, .8, RISE + .36), (4, .66, .03)); plants(m, 0, .78, 3.7, .45, RISE + .37, sd + 1, 22, rg, True, (.4, .66)); rnd = random.Random(sd)
     for k in range(13): x = -1.85 + k * .31; card(m, 'vine', (x, -.09 - rnd.random() * .05, RISE + .16), (.2, 0, 0), (0, -.04, -.45 - rnd.random() * .6))
-    m.save(nm)
+    rail(m, -2, 2, 1.36, RISE); m.save(nm)
 # stairs, 6 m and 4 m wide between flanks, with a rail in the middle of the wide one
 for nm, w in (('PC Stairs', 6), ('PC Stairs 4', 4)):
     m = M(); iw = w - 1.0; y0 = steps(m, iw)
