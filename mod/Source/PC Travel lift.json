@@ -1,0 +1,22 @@
+{
+ "name": "PC Travel lift",
+ "category": "prop",
+ "values": [
+  {
+   "key": "mesh",
+   "value": "props/PC Travel lift.fbx"
+  },
+  {
+   "key": "size",
+   "value": "5"
+  },
+  {
+   "key": "placeable",
+   "value": "true"
+  },
+  {
+   "key": "decoration",
+   "value": "false"
+  }
+ ]
+}
