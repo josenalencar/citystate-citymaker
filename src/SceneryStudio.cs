@@ -105,8 +105,9 @@ static class StudioMenu {
   internal static void Install() {
     var tm = ToolManager._; var paths = tm.pathsParent; var leisure = Find("Paths"); if (paths == null || leisure == null) { SceneryStudio.I.LogWarning("Leisure menu not found"); return; }
     Category = UnityEngine.Object.Instantiate(leisure.gameObject, leisure.parent, false); Category.name = "Places"; Category.transform.SetSiblingIndex(leisure.GetSiblingIndex() + 1);
-    if (Find("Props") is RectTransform a && Find("Fences") is RectTransform b) ((RectTransform)Category.transform).anchoredPosition = ((RectTransform)leisure).anchoredPosition + (b.anchoredPosition - a.anchoredPosition);
+    var step = Find("Props") is RectTransform a && Find("Fences") is RectTransform b ? b.anchoredPosition - a.anchoredPosition : new Vector2(((RectTransform)leisure).rect.width, 0);
     foreach (var c in Category.GetComponents<MonoBehaviour>()) if (!(c is Image) && !(c is Button) && !(c is ToolTipTrigger)) UnityEngine.Object.Destroy(c);
+    Category.AddComponent<MenuSlot>().Begin((RectTransform)leisure, step);
     try { var icon = SGModAPI.LoadSprite(IOPath.Combine(SceneryStudio.I.Folder, "icon.png")); if (icon != null) Category.GetComponent<Image>().sprite = icon; } catch { }
     var tt = Category.GetComponent<ToolTipTrigger>(); if (tt != null) { tt.tooltipID = -2; tt.detail = () => "Citymaker"; } var btn = Category.GetComponent<Button>(); btn.onClick = new Button.ButtonClickedEvent(); btn.onClick.AddListener(Open);
     Grid = UnityEngine.Object.Instantiate(paths, paths.transform.parent, false); Grid.name = "Places"; foreach (Transform c in Grid.transform) UnityEngine.Object.Destroy(c.gameObject); Grid.SetActive(false);
@@ -118,6 +119,20 @@ static class StudioMenu {
   static bool fitted; static void Fit() { var g = Grid.GetComponent<GridLayoutGroup>(); var sr = Grid.GetComponentInParent<ScrollRect>(true); if (fitted || g == null || sr == null) { if (!fitted) SceneryStudio.I.Log("menu: grid " + (g != null) + " scroll " + (sr != null)); return; } var r = (sr.viewport != null ? sr.viewport : (RectTransform)sr.transform).rect; if (r.width < 50 || r.height < 30) return; int n = Grid.transform.childCount; var c = g.cellSize; var sp = g.spacing; float s = 1; for (; s > .6f; s -= .02f) { int cols = Mathf.Max(1, Mathf.FloorToInt((r.width - g.padding.horizontal + sp.x * s) / ((c.x + sp.x) * s))); int rows = (n + cols - 1) / cols; if (rows * (c.y + sp.y) * s - sp.y * s + g.padding.vertical <= r.height) break; } g.cellSize = c * s; g.spacing = sp * s; if (g.constraint == GridLayoutGroup.Constraint.FixedColumnCount) g.constraint = GridLayoutGroup.Constraint.Flexible; fitted = true; SceneryStudio.I.Log($"menu: panel {r.width:0}x{r.height:0}, buttons {c.x:0} at {s:0.00}"); }
   static void Pick(int k, GameObject b) { var tm = ToolManager._; tm.propTool.enabled = false; tm.fenceTool.enabled = false; var sel = tm.proceduralButtonSelector; sel.transform.position = b.transform.position; sel.SetActive(true); SceneryStudio.Tool.Select(k); SFX._.PlayUI("click"); }
   internal static void Hide() { if (Grid != null) Grid.SetActive(false); if (SceneryStudio.Tool != null && SceneryStudio.Tool.enabled) SGModAPI.CloseTool(); }
+}
+// Other mods put their buttons in the same row, some of them only when the menu opens: whenever another button is on ours, ours moves to the next free place
+class MenuSlot : MonoBehaviour {
+  RectTransform me, first; Vector2 step; float next; static readonly Vector3[] w = new Vector3[4];
+  internal void Begin(RectTransform after, Vector2 by) { me = (RectTransform)transform; first = after; step = by; me.anchoredPosition = after.anchoredPosition + by; Free(); }
+  void Update() { if (Time.unscaledTime < next) return; next = Time.unscaledTime + .25f; Free(); StudioBar.Fit(); }
+  static Rect Box(RectTransform r) { r.GetWorldCorners(w); return Rect.MinMaxRect(Mathf.Min(w[0].x, w[2].x), Mathf.Min(w[0].y, w[2].y), Mathf.Max(w[0].x, w[2].x), Mathf.Max(w[0].y, w[2].y)); }
+  // everything of a button's size that could lie in this row: its own children, and buttons a mod keeps elsewhere on the screen. Not the tiles of a gallery: those scrolled out of sight lie behind the row
+  List<Rect> Taken() { var mine = Box(me); var l = new List<Rect>(); void Add(Component c) { if (c == null || !(c.transform is RectTransform r) || r == me || r.IsChildOf(me) || r.name == "Selector" || !r.gameObject.activeSelf) return; var b = Box(r); if (b.width > mine.width * .4f && b.width < mine.width * 1.8f && b.height > mine.height * .4f && b.height < mine.height * 1.8f) l.Add(b); }
+    foreach (Transform t in me.parent) Add(t); foreach (var s in me.parent.GetComponentsInChildren<Selectable>(true)) if (s.transform.parent != me.parent) Add(s); if (me.parent.gameObject.activeInHierarchy) foreach (var s in Selectable.allSelectablesArray) if (s is Button && !s.transform.IsChildOf(me.parent) && s.GetComponentInParent<ScrollRect>() == null) Add(s); return l; }
+  static bool Hit(Rect a, List<Rect> l) => l.Any(b => Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin) > a.width * .15f && Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin) > a.height * .15f);
+  void Free() { var taken = Taken(); if (!Hit(Box(me), taken)) return; var was = me.anchoredPosition; var panel = Box((RectTransform)me.parent.parent); var up = new Vector2(0, Mathf.Abs(step.x));
+    for (int row = 0; row < 2; row++) for (int k = 1; k < 24; k++) { int i = row == 0 ? k : 24 - k; me.anchoredPosition = first.anchoredPosition + step * i + up * row; var b = Box(me); if (b.xMax > panel.xMax || Hit(b, taken)) continue; me.SetAsLastSibling(); SceneryStudio.I.Log($"menu: place taken by another mod, button moved to place {i}" + (row > 0 ? ", row " + (row + 1) : "")); return; }
+    me.anchoredPosition = was; me.SetAsLastSibling(); } // nowhere left: at least on top
 }
 [HarmonyPatch(typeof(ToolManager), nameof(ToolManager.SwitchTool))] static class SwitchToolHide { static void Postfix() { if (!StudioMenu.opening) StudioMenu.Hide(); } }
 [HarmonyPatch(typeof(ToolManager), nameof(ToolManager.CloseTools))] static class CloseToolsHide { static void Postfix() => StudioMenu.Hide(); }

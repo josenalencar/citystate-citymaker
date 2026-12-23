@@ -10,7 +10,7 @@ A mod for [Citystate Metropolis](https://store.steampowered.com/app/2828020/). D
 
 ## How to use it
 
-1. Open Citymaker from the build menu and choose a kind of place.
+1. Open Parks & Decoration, click the Citymaker button at the end of the row and choose a kind of place.
 2. Click around the area to draw its outline, or paint it with a brush.
 3. Press `N` until you like the design.
 4. Press `Enter` to build.
