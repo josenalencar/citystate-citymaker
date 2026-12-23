@@ -2,6 +2,29 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - unreleased
+
+<!-- Draft. Before release: keep only the lines that were seen working in the game. -->
+
+### Added
+
+- Squares and market squares on slopes: levels joined by stairs, with walls and railings along the rest.
+- Flat places on uneven ground get retaining walls inside the plot, with a railing on top.
+- Retail parks grow with the ground: from one row of shops to large stores with wings, restaurants and a service yard behind.
+- Truck and container yards with warehouses, docks, a roofed gate and fuel pumps. Lorries drive in and out.
+- People use the benches, steps and stands of the places you draw.
+- Puddles, oil, tyre marks, rust and stains.
+- While drawing: the length of each side, the angle of each corner and the size of the area. Corners catch on the edge of a road (hold Alt to stop that).
+
+### Changed
+
+- The Points button is now called Draw and comes first. After painting it becomes Edit corners.
+- When the ground is too steep, the message says how much height is allowed and which places follow the hill.
+
+### Fixed
+
+- No more thin strips of grass between paved rows in retail parks.
+
 ## [1.0.2] - 2026-12-23
 
 ### Fixed
