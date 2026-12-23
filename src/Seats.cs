@@ -16,8 +16,23 @@ static class Seats {
   internal static string Status() { var l = Activities._.places.Where(p => p != null && p.path == null && Ours(p.prop)).ToList(); return $"{l.Count} of our props have seats: {l.Sum(p => p.capacity)} seats, {l.Sum(p => p.visitors)} people on their way or there, {l.Sum(p => p.sitters.Count(i => i >= 0))} sitting"; }
 }
 [HarmonyPatch(typeof(DataManager), nameof(DataManager.RegisterProp))] static class SeatsForOurs { static void Prefix(PropData data) => Seats.Give(data.propIndex); }
-// everybody walks to the nearest bench, and only to that one: a whole square would fill two seats. Whoever would sit in one of our places picks any free seat of it
-[HarmonyPatch(typeof(Activities), "Destination")] static class AnyBenchOfThePlace {
-  static void Postfix(Activities __instance, Activity activity, ref int __result) {
-    if (activity != Activity.Bench || __result < 0) return; var at = __instance.places[__result].position; if (!SceneryStudio.Places.Any(q => q.Inside(at))) return; var pl = SceneryStudio.Places.First(q => q.Inside(at)); int seen = 0;
-    for (int i = 0; i < __instance.places.Count; i++) { var p = __instance.places[i]; if (p == null || p.path != null || p.lot >= 0 || p.visitors >= p.capacity || (p.position - at).sqrMagnitude > 40000 || !pl.Inside(p.position)) continue; seen++; if (UnityEngine.Random.Range(0, seen) == 0) __result = i; } } }
+// The game sends everybody to the bench nearest to their door, which is nearly always one of their own building, remembers it for a day, and gives up when it is taken.
+// Here more than half of the outings go to one of our places within a walk, to any free seat of it, and people choose afresh next time.
+static class Outings {
+  const float Ours = .6f, Straight = 120; const int Again = 4000; static readonly Dictionary<Place, (int tick, bool ok)> reach = new Dictionary<Place, (int, bool)>();
+  static readonly System.Reflection.MethodInfo road = AccessTools.Method(typeof(Activities), "NearestRoad");
+  internal static Place Of(Activities.Place p) { if (p == null || p.path != null || p.lot >= 0) return null; foreach (var q in SceneryStudio.Places) if (q.Inside(p.position)) return q; return null; }
+  // where people come in from the street: the gate of the place, for seats further from the pavement than the game looks
+  internal static bool Door(Place q, Vector3 seat, out Vector3 door) { door = q.gate; return door.sqrMagnitude > 1 && (door - seat).sqrMagnitude < Straight * Straight; }
+  static bool Near(Activities a, Vector3 p) { var arg = new object[] { p, null, 0f }; road.Invoke(a, arg); return !ReferenceEquals(arg[1], null); }
+  static bool Reached(Activities a, Place q) { int now = TrafficManager.gameTick; if (reach.TryGetValue(q, out var r) && now >= r.tick && now - r.tick < Again) return r.ok; if (reach.Count > 400) reach.Clear(); Vector3 g = q.gate; bool ok = g.sqrMagnitude > 1 && Near(a, g); reach[q] = (now, ok); return ok; }
+  internal static int Pick(Activities a, Vector3 home, float walk, int nearest) { if (SceneryStudio.Places.Count == 0 || UnityEngine.Random.value > Ours) return nearest; int seen = 0, got = nearest; float w2 = walk * walk;
+    for (int i = 0; i < a.places.Count; i++) { var p = a.places[i]; if (p == null || p.path != null || p.lot >= 0 || p.visitors >= p.capacity) continue; float x = p.position.x - home.x, z = p.position.z - home.z; if (x * x + z * z > w2) continue; var q = Of(p); if (q == null || !(Reached(a, q) && Door(q, p.position, out _)) && !Near(a, p.position)) continue; if (UnityEngine.Random.Range(0, ++seen) == 0) got = i; }
+    return got; }
+  internal static int Free(Activities a, int taken) { var q = Of(a.places[taken]); if (q == null) return -1; var at = a.places[taken].position; int best = -1; float d = 60 * 60; for (int i = 0; i < a.places.Count; i++) { var p = a.places[i]; if (p == null || p.path != null || p.lot >= 0 || p.visitors >= p.capacity) continue; float e = (p.position - at).sqrMagnitude; if (e < d && q.Inside(p.position)) { d = e; best = i; } } return best; }
+  internal static bool Stale(in ActivityRoutes r) => r.searched && TrafficManager.gameTick - r.tick > Again;
+}
+[HarmonyPatch(typeof(Activities), "Destination")] static class OutToOurs { static void Postfix(Activities __instance, LotUnit home, Activity activity, bool drives, ref int __result) { if (activity == Activity.Bench && !drives) __result = Outings.Pick(__instance, home.data.center, __instance.rules[(int)activity].walkRadius, __result); } }
+[HarmonyPatch(typeof(Activities), "Room")] static class AnotherSeat { static void Postfix(Activities __instance, int target, ref int __result) { if (__result < 0 && target >= 0) __result = Outings.Free(__instance, target); } }
+[HarmonyPatch(typeof(Activities), "Routes")] static class ChooseAgain { static void Prefix(LotUnit home, Activity activity, bool drives) { if (activity != Activity.Bench || drives || SceneryStudio.Places.Count == 0) return; int n = 2 * (int)activity; if (Outings.Stale(home.activityRoutes[n])) home.activityRoutes[n].searched = false; } }
+[HarmonyPatch(typeof(Activities), "Gate")] static class ThroughTheGate { static void Postfix(Activities.Place place, ref Vector3 gate) { if (place == null || place.path != null || place.lot >= 0 || gate != place.position) return; var q = Outings.Of(place); if (q != null && Outings.Door(q, place.position, out var door)) gate = door; } }

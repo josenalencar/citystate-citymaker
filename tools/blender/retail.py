@@ -66,7 +66,7 @@ def giant(name, w, d, h, col, col2, text, seed):
     m.box('char', (ex, f - 5.4, 5.7), (ew + 2, 4.2, .28)); [m.box('ashlar', (ex + (k - 1.5) * (ew / 3), f - 7.0, 2.8), (.8, .8, 5.6)) for k in range(4)]
     for k in range(5): x = ex + ew / 2 + 5 + k * 5.4; (m.box('glassw', (x, f - .1, 5.0), (3.6, .12, 1.7)), m.box('char', (x, f - .14, 5.0), (.08, .12, 1.7))) if x < w / 2 - 2 else None
     for k in range(3): x = -w / 2 + 3.2 + k * 4.4; m.box('bark', (x, f - 1.3, .3), (3.4, 1.4, .5)); plants(m, x, f - 1.3, 3.1, 1.1, .5, seed + k, 16, ('purple', 'yellowfl', 'grass'), True, (.4, .65))
-    words(m, 'HOME & GARDEN', 'char', -w * .39, f - .06, h * .56, .95); roof(m, w, d - .6, h, r, 8, 0, .3); [m.box('pane', (x, y, h + .16), (1.5, 2.6, .2)) for x in (-w * .36, -w * .12, w * .12, w * .36) for y in (-d * .33, d * .36)]; back(m, w, d, 4); m.save(name)
+    words(m, 'HOME & GARDEN', 'char', -w * .39, f - .06, h * .56, .95); roof(m, w, d - .6, h, r, 8, 0, .3); [m.box('pane', (-w / 2 + 5 + i * 7.1, -d / 2 + 5.4 + j * 6.6, h + .16), (1.2, 2.2, .2)) for i in range(int((w - 6) / 7.1) + 1) for j in range(int((d - 7) / 6.6) + 1)]; back(m, w, d, 4); m.save(name)
 giant('PC Giant', 60, 44, 9.2, 'signblue', 'sun', 'MAXIMART', 21); giant('PC Giant 2', 52, 40, 8.8, 'signorange', 'char', 'BUILDERS', 22)
 # ---- store on two floors
 m = M(); r = random.Random(31); w, d, h = 30, 26, 10.4; f = -d / 2; m.box('stucco3', (0, .1, h / 2), (w, d - .2, h)); m.box('ashlar', (0, f + .15, h / 2 + .4), (w, .5, h + .8)); m.box('coping', (0, f + .15, h + .88), (w + .3, .9, .2)); glass(m, 0, f - .12, .1, w - 5, 4.0, 11); glass(m, 0, f - .12, 5.6, w - 5, 2.9, 11); door(m, 0, f - .2, 3.2, 2.7); m.box('char', (0, f - 1.3, 4.6), (w - 3, 2.5, .26)); m.box('clad', (0, f - 1.3, 4.45), (w - 3.3, 2.3, .06))
@@ -91,3 +91,32 @@ diner('PC Diner burger', 15, 12, 4.0, 'stucco3', 'signred', 'sun', 'BURGER JACKS
 # ---- ground of the car park for people on foot: a paved walk through the bays, zebra crossings over the lanes
 m = M(); slab(m, 'stone', 2.6, 5, .1); [m.box('kerb', (s * 1.22, 0, .02), (.16, 5, .22)) for s in (-1, 1)]; m.save('PC Walk bay')
 m = M(); slab(m, 'tarmac', 2.6, 6.5); [m.box('line', (0, -3.0 + k * .86, .062), (2.2, .46, .012)) for k in range(8)]; m.save('PC Zebra')
+
+# ---- what stands behind and beside real stores: walled pens for the bins, the fenced garden yard of the giant store, bays for disabled drivers, arrows in the lanes
+def pen(name, bins):
+    w = 1.9 * bins + .9; d = 3.0; m = M(); m.box('stone', (0, 0, -.2), (w + .5, d + .5, .54)); m.box('stucco', (0, d / 2 - .1, 1.05), (w, .2, 2.0)); [m.box('stucco', (s * (w / 2 - .1), 0, 1.05), (.2, d, 2.0)) for s in (-1, 1)]; m.box('coping', (0, d / 2 - .1, 2.1), (w + .1, .32, .1)); [m.box('coping', (s * (w / 2 - .1), 0, 2.1), (.32, d + .1, .1)) for s in (-1, 1)]
+    for k in range(bins):
+        x = (k - (bins - 1) / 2) * 1.9; m.box('signgreen', (x, .35, .85), (1.65, 1.35, 1.1)); m.box('signgreen', (x, .35, .28), (1.4, 1.1, .2)); [m.box('char', (x + s * .42, .3, 1.46), (.8, 1.42, .08)) for s in (-1, 1)]; [m.box('steel', (x + s * .87, .35, 1.1), (.1, 1.0, .12)) for s in (-1, 1)]; [m.cyl('rubber', (x + s * .6, .35 + t * .45, .14), .09, .08, 'X', 10) for s in (-1, 1) for t in (-1, 1)]
+    for s in (-1, 1):   # gates, one side standing open
+        if s < 0: m.box('steel', (-w / 2 - .02, -d / 2 - w / 4, 1.0), (.06, w / 2 - .1, 1.7)); [m.box('steel', (-w / 2 - .06, -d / 2 - w / 4, z), (.05, w / 2 - .1, .09)) for z in (.3, 1.0, 1.75)]
+        else: m.box('sheetd', (w / 4, -d / 2 + .02, 1.0), (w / 2 - .1, .06, 1.7)); [m.box('steel', (w / 4, -d / 2 - .03, z), (w / 2 - .1, .05, .09)) for z in (.3, 1.0, 1.75)]
+        m.cyl('sun', (s * (w / 2 + .1), -d / 2 - .25, .5), .09, 1.05, 'Z', 12)
+    m.save(name)
+pen('PC Bin pen', 1); pen('PC Bin pen 2', 2)
+m = M(); r = random.Random(61); w, d, h = 14, 26, 4.6; f = -d / 2; m.box('stone', (0, 0, -.2), (w, d, .5))
+for x0, y0, x1, y1 in ((-w / 2, f, w / 2, f), (w / 2, f, w / 2, -f), (-w / 2, -f, w / 2, -f), (-w / 2, f, -w / 2, -f)):   # tall mesh fence on a low wall
+    l = math.hypot(x1 - x0, y1 - y0); n = int(l / 3.2); along = abs(x1 - x0) > 1; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; S = lambda a, b: (a, .08, b) if along else (.08, a, b)
+    m.box('ashlar', (cx, cy, .45), (l, .3, .8) if along else (.3, l, .8)); [m.box('steel', (cx, cy, z), S(l, .07)) for z in (1.6, 2.6, 3.6, h)]
+    for k in range(n + 1): t = k / n; m.box('char', (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, h / 2), (.18, .18, h))
+    for k in range(int(l / .55)): t = (k + .5) * .55 / l; m.box('steel', (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, h / 2 + .4), (.035, .035, h - .8))
+m.box('signgreen', (0, f - .1, h + .5), (w * .8, .2, 1.3)); words(m, 'GARDEN', 'white', 0, f - .24, h + .5, .95); door(m, 0, f - .1, 3, 2.6)
+for k in range(9): m.box('white2', (0, 1.5 + k * 1.25, h + .06), (w - .6, .7, .06))   # shade slats over the back half
+for i in range(3):
+    for j in range(5):
+        x, y = -4.4 + i * 4.4, f + 4.2 + j * 4.3; m.box('clad', (x, y, .62), (2.5, 2.4, .1)); [m.box('clad', (x + a * 1.1, y + b * 1.05, .35), (.1, .1, .55)) for a in (-1, 1) for b in (-1, 1)]; plants(m, x, y, 2.3, 2.2, .68, 70 + i * 5 + j, 12, (('purple', 'whitefl'), ('yellowfl', 'grass'), ('whitefl', 'yellowfl'))[(i + j) % 3], True, (.3, .55))
+m.save('PC Garden yard')
+m = M(); slab(m, 'tarmac', 2.6, 5); [m.box('line', (x, .1, .062), (.05, 4.6, .012)) for x in (-1.3, 1.3)]; m.box('concrete', (0, 2.0, .12), (1.7, .16, .13)); m.box('signblue', (0, .3, .066), (1.5, 1.6, .012)); m.cyl('white', (.02, .82, .078), .13, .012, 'Z', 14); m.box('white', (-.02, .5, .078), (.12, .42, .012)); m.box('white', (.16, .32, .078), (.4, .1, .012)); m.box('white', (.36, .12, .078), (.1, .36, .012))
+[m.cyl('white', (-.06 + .3 * math.cos(a), .16 + .3 * math.sin(a), .078), .05, .012, 'Z', 8) for a in (2.2, 2.8, 3.4, 4.0, 4.6, 5.2)]; m.box('steel', (0, 2.35, .9), (.06, .06, 1.8)); m.box('signblue', (0, 2.31, 1.65), (.34, .04, .46)); m.save('PC Bay blue')
+m = M()   # two arrows, one for each direction of a lane that runs along x
+for s in (-1, 1): m.box('white', (-s * .35, s * 1.6, .066), (1.3, .16, .012)); [m.box('white', (s * (.95 - k * .13), s * 1.6, .066), (.13, .08 + k * .16, .012)) for k in range(5)]
+m.save('PC Arrows')

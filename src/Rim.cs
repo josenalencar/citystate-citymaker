@@ -6,6 +6,7 @@ using System; using System.Collections.Generic; using System.Linq; using ParkCom
 public partial class StudioTool {
   const float Hollow = 2.2f; float back; readonly List<(V m, V t, V o, float w, int k)> rim = new List<(V, V, V, float, int)>(); readonly List<(V a, V b, V o)> setBack = new List<(V, V, V)>();
   internal string RimStatus => rim.Count == 0 ? "no walls" : $"{rim.Count(r => r.k > 0)} pieces hold the place up, {rim.Count(r => r.k < 0)} hold the hill back, highest {rim.Max(r => Mathf.Abs(r.k)) * Terraces.Step:0.0} m, {back:0.0} m inside the outline";
+  bool Shore => K.style is Style.Marina or Style.Riverside or Style.Beach;   // these want the water at their edge; everything else gets a wall and a railing there
   static float Hg(V p) { var v = new Vector3(p.x, 0, p.z); return H(v); }
   // the outline the plan gets: moved in along the sides where the land is much higher or lower than the floor. Null when no side needs it
   List<V> Inset(List<int> front, out List<int> newFront) {
@@ -14,7 +15,7 @@ public partial class StudioTool {
     V gate = default; float best = 1e9f; if (entries.Count > 0) gate = new V(entries[0].x, entries[0].z); else foreach (int i in front) { V a = pts[i], b = pts[(i + 1) % n]; float l = V.Dist(a, b); for (float x = 5; x < l - 4; x += 3) { var p = a + (b - a) * (x / l); float e = Mathf.Abs(Hg(p) - plane) + Mathf.Abs(x / l - .5f) * .5f; if (e < best) { best = e; gate = p; } } } float floor = Mathf.Clamp(plane, Hg(gate) - .8f, Hg(gate) + .8f);
     var off = new List<(V p, V q, V o, bool on, int i)>(); bool any = false;
     for (int i = 0; i < n; i++) { V a = pts[i], b = pts[(i + 1) % n], t = (b - a).Norm, o = t.Perp; float l = V.Dist(a, b); var c = (a + b) * .5f + o; if (pl.Inside(new Vector3(c.x, 0, c.z))) o = o * -1; int m = Mathf.Max(1, Mathf.RoundToInt(l / 4)); var on = new bool[m];
-      for (int j = 0; j < m; j++) { var p = a + t * (l * (j + .5f) / m); bool wet = Surface(new Vector3(p.x, Hg(p), p.z) + new Vector3(o.x, 0, o.z) * 4, out _); on[j] = !wet && V.Dist(p, gate) > 9 && Mathf.Abs(floor - (Hg(p + o * 2) + Hg(p - o * 2)) / 2) > 1.1f; }
+      for (int j = 0; j < m; j++) { var p = a + t * (l * (j + .5f) / m); bool wet = Shore && Surface(new Vector3(p.x, Hg(p), p.z) + new Vector3(o.x, 0, o.z) * 4, out _); on[j] = !wet && V.Dist(p, gate) > 9 && Mathf.Abs(floor - (Hg(p + o * 2) + Hg(p - o * 2)) / 2) > 1.1f; }
       for (int pass = 0; pass < 2; pass++) { bool want = pass == 0; for (int j = 0; j < m;) { int e = j; while (e < m && on[e] == on[j]) e++; if (on[j] != want && e - j < 3 && j > 0 && e < m && (want ? V.Dist(gate, a + t * (l * (j + e) / 2 / m)) > 14 : true)) for (int q = j; q < e; q++) on[q] = want; j = e; } }
       for (int j = 0; j < m;) { int e = j; while (e < m && on[e] == on[j]) e++; off.Add((a + t * (l * j / m), a + t * (l * e / m), o, on[j], i)); any |= on[j]; j = e; } }
     if (!any) return null; var r = new List<V>(); newFront = new List<int>();
