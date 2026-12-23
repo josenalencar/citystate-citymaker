@@ -28,7 +28,13 @@ public partial class Planner {
     // the track itself, in 4 m pieces, and the bare earth of the yard
     for (float v = .05f; v < end; v += 4) { var p = L(gu, v + 2); if (Fits(p, y, 4, 4, .02f)) o.props.Add(new Prop { name = "PC Track", p = p, yaw = y, w = 4, d = 4, flat = true }); else if (Fits(L(gu, v + 1), y, 4, 2, .02f)) o.props.Add(new Prop { name = "PC Track 2", p = L(gu, v + 1), yaw = y, w = 4, d = 2, flat = true }); }
     float yu0 = side > 0 ? gu + 2 : gu - yw, yu1 = side > 0 ? gu + yw : gu - 2; Cover(_ => "PC Dirt", 4, 1, yu0, yu1, .05f, yd, .3f, (p, z) => !Garden(p + U * (z / 2 * -side)) && !Garden(p)); bool silo = o.props.Any(e => e.name == "PC Silos" && (U_(e.p) - gu) * side < 0); if (silo) { float s0 = side > 0 ? gu - 18 : gu + 2; Cover(_ => "PC Dirt", 4, 1, s0, s0 + 16, yd * .5f - 12, yd * .5f + 12, .3f, (p, z) => true); }
-    bool Busy(V p, float m) => Yard(p, m) || silo && (U_(p) - gu) * side < -2 + m && (U_(p) - gu) * side > -18 - m && MathF.Abs(V_(p) - yd * .5f) < 12 + m || MathF.Abs(U_(p) - gu) < 2 + m;
+    // a working farm grows with its land: long barns side by side and a slurry tank for cattle, a row of grain bins for crops, on their own yard across the track
+    float wu0 = silo ? 19 : 3, wu1 = 0, wv1 = 0; V X(float u, float v) => L(gu - side * u, v); int barns = Has("PC Long barn") && (beast == "PC Cow" || ranch && beast == "PC Sheep") ? Math.Clamp((int)(o.area / 9000), 0, 4) : 0;
+    if (barns > 0) { int got = 0; for (int q = 0; q < barns; q++) if (Put("PC Long barn", X(wu0 + 11 + q * 21.5f, 27), y, 2)) got = q + 1; else break; if (got > 0) { wu1 = wu0 + 21.5f * got; wv1 = 51; if (got > 1 && Put("PC Slurry tank", X(wu1 + 9.5f, 24), y, 2)) wu1 += 19; } }
+    else if (!ranch && !orchard && o.area > 11000 && Has("PC Grain bins") && Put("PC Grain bins", X(wu0 + 19, 17), y, 2)) { wu1 = wu0 + 38; wv1 = 28; Put("PC Combine", X(wu0 + 8, 7), y + 90 * side, .8f); }
+    if (wu1 > 0) Cover(_ => "PC Dirt", 4, 1, side > 0 ? gu - wu1 : gu + 2, side > 0 ? gu - 2 : gu + wu1, .05f, wv1, .3f, (p, z) => !silo || (gu - U_(p)) * side > 18 || MathF.Abs(V_(p) - yd * .5f) > 12 + z / 2);
+    bool Works(V p, float m) { float u = (gu - U_(p)) * side; return wu1 > 0 && u > -m && u < wu1 + m && V_(p) < wv1 + m; }
+    bool Busy(V p, float m) => Works(p, m) || Yard(p, m) || silo && (U_(p) - gu) * side < -2 + m && (U_(p) - gu) * side > -18 - m && MathF.Abs(V_(p) - yd * .5f) < 12 + m || MathF.Abs(U_(p) - gu) < 2 + m;
     Fill(p => Garden(p) ? Ground.Lawn : Ground.Wild);
     // fields: the land on each side of the track is cut into as few blocks as its size allows; grass headlands between them
     var pool = FarmPool(); int k = 0; bool one = pool.Length == 1 && pool[0] != "paddock"; float fields = 0;
