@@ -9,22 +9,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Squares and market squares on slopes: levels joined by stairs, with walls and railings along the rest.
-- Flat places on uneven ground get retaining walls inside the plot, with a railing on top.
+- Car parks, shops, yards, sports grounds and cemeteries on uneven ground stay flat, with walls set back from the edge and a railing wherever someone could fall.
 - Retail parks grow with the ground: from one row of shops to large stores with wings, restaurants and a service yard behind.
-- Truck and container yards with warehouses, docks, a roofed gate and fuel pumps. Lorries drive in and out.
-- Large campsites have motorhomes at a slant in rows along lanes, with tents on the last one.
-- People use the benches, steps and stands of the places you draw.
-- Puddles, oil, tyre marks, rust and stains.
+- Truck and container yards with warehouses, docks, a roofed gate and fuel pumps, and a log yard with a saw shed. Lorries drive in and out, and containers, trailers and log piles come and go with them.
+- More to find in every kind of place: play areas, splash pads, pavilions and food trucks in parks, parterres and topiary in formal gardens, a visitor centre and lookout tower in reserves, stalls on market squares, a farm stand on orchards, a pool on large campsites, a boat shed and lift in marinas, a stage by the river, a substation on wind farms.
+- People who live near a place visit it more often, walk through it and sit on its benches, steps, stands and beach chairs.
+- Puddles, oil and tyre marks on paving, and a little rust on sheds and containers.
 - While drawing: the length of each side, the angle of each corner and the size of the area. Corners catch on the edge of a road (hold Alt to stop that).
 
 ### Changed
 
+- Orchards are planted in close rows with grass between them.
+- All water in the places has the same dark blue.
 - The Points button is now called Draw and comes first. After painting it becomes Edit corners.
 - When the ground is too steep, the message says how much height is allowed and which places follow the hill.
 
 ### Fixed
 
 - No more thin strips of grass between paved rows in retail parks.
+
+### Not tested
+
+- Windows with ray tracing or DLSS. The mod is made and tested on a Mac. If something looks wrong there, please leave a comment with a picture.
 
 ## [1.0.2] - 2026-12-23
 
