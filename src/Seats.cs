@@ -1,5 +1,4 @@
 // People use what stands here. The game sends its residents to any prop that says where its seats are; the mod's own models get theirs at the moment they are placed or loaded.
-// Nothing is added to a save: without the mod the same props are simply not sat on.
 using System; using System.Collections.Generic; using System.Linq; using HarmonyLib; using UnityEngine;
 
 static class Seats {
@@ -28,13 +27,10 @@ static class Seats {
   internal static void Give(int index) { var lib = PropsLibrary._.playerProps; if (index < 0 || index >= lib.Count) return; var d = lib[index]; if (d == null || d.prefab == null || d.seats != null && d.seats.Length > 0 || !d.prefab.name.StartsWith("PC ")) return; string n = d.prefab.name; if (n.StartsWith("PC Beach set")) n = "PC Beach set"; if (Of.TryGetValue(n, out var s)) d.seats = s; }
   internal static string Status() { var l = Activities._.places.Where(p => p != null && p.path == null && Ours(p.prop)).ToList(); return $"{l.Count} of our props have seats: {l.Sum(p => p.capacity)} seats, {l.Sum(p => p.visitors)} people on their way or there, {l.Sum(p => p.sitters.Count(i => i >= 0))} sitting"; }
 }
-// The game saves a piece with its name and with its number in the list of models. It loads by name, but asks for the seats by number, and a number past the end of the list stops the whole city from loading:
-// that is what happened when a mod with models was removed. So the number is looked up by name here, and the mod's own pieces are kept without one: a city opens without Citymaker, and is whole again when it comes back.
+// The game saves a model by name and by number, loads it by name, but asks for its seats by number. After another mod with models is removed the numbers have moved: wrong seats, or a city that does not load. So the number is looked up again.
 [HarmonyPatch(typeof(DataManager), nameof(DataManager.RegisterProp))] static class ByName {
-  static bool Added(string id) => id != null && (id.StartsWith("sgiii:prop:") && !int.TryParse(id.Substring(11), out _) || Mine.Contains(id)); static readonly HashSet<string> Mine = new HashSet<string>();
   internal static int Index(in PropData d) { string id = d.contentID; return string.IsNullOrEmpty(id) ? d.propIndex : SGModManager.ResolveProp(ref id, d.propIndex); }
-  static void Prefix(ref PropData data) { data.propIndex = (short)Index(data); int k = data.propIndex; var lib = PropsLibrary._.playerProps; if (k < 0 || k >= lib.Count) return; if (string.IsNullOrEmpty(data.contentID)) data.contentID = SGModManager.GetPropID(k); if (lib[k]?.prefab != null && lib[k].prefab.name.StartsWith("PC ")) Mine.Add(data.contentID); Seats.Give(k); }
-  static void Postfix(PropData data, GameObject go) { if (!Added(data.contentID)) return; var all = DataManager._.allProps; int i = all.Count - 1; if (i < 0 || all[i].go != go) return; var e = all[i]; e.data.propIndex = -1; all[i] = e; } }
+  static void Prefix(ref PropData data) { data.propIndex = (short)Index(data); Seats.Give(data.propIndex); } }
 // The game sends everybody to the bench nearest to their door, which is nearly always one of their own building, remembers it for a day, and gives up when it is taken.
 // Here more than half of the outings go to one of our places within a walk, to any free seat of it, and people choose afresh next time.
 static class Outings {

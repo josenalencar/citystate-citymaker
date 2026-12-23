@@ -1,6 +1,6 @@
 // Farms, yards and retail parks are real workplaces: behind each one stands an ordinary industry or retail lot of the game, laid out by the
 // game's own lot tool at the place's entrance. It hires, pays tax and sends its trucks like any other; only its building is left out, because
-// the barn, the cranes or the stores of the place are what you see. Without the mod the lot is simply an empty workplace.
+// the barn, the cranes or the stores of the place are what you see. Without the mod the lot is gone with the rest (CleanSave.cs).
 using System; using System.Collections; using System.Collections.Generic; using System.Linq; using System.Reflection;
 using HarmonyLib; using ParkComposer; using UnityEngine;
 

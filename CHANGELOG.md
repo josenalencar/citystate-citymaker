@@ -27,7 +27,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - No more thin strips of grass between paved rows in retail parks.
-- A city with Citymaker places can now be opened without the mod: plain markers stand where its models were, and the places are back when the mod is back. Before, such a city did not load. **Open and save an older city once with 1.1 before you remove the mod.**
+- Places no longer drain the budget. The game billed every slab, kerb and lamp each month like a prop of its own. Public places now cost $20 a month per 200 m², at most $1,200, before the city's wage level. Farms, yards, shops, car parks, marinas, campsites and golf courses have no upkeep. Building one costs about a quarter of what it did, and the monthly cost is shown before you build.
+- Working places such as truck yards no longer raise the land value around them.
+- Removing the mod no longer stops a city from loading. Everything built with Citymaker disappears and the city goes on. If you install it again later, you start from scratch. **Open and save an older city once with 1.1 before you remove the mod.**
 - A city still loads, with the right seats, after another mod with models is removed.
 
 ### Not tested

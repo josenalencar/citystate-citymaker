@@ -53,6 +53,8 @@ There are 21 kinds and 80 designs.
 
 Version 1.0.0 was made for Early Access v1.2 of the game. Keep a copy of your save before you add or remove any mod.
 
+**Removing the mod:** everything built with it disappears and the city goes on. If you install it again, you start from scratch. A city last saved with version 1.0 must first be opened and saved once with 1.1.
+
 ## Build it yourself
 
 You need the game, the .NET SDK 8 or later, Blender 5.x and Python 3. `tools/build.sh` explains the four paths it asks for and does the rest.

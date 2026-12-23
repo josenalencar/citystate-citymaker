@@ -43,7 +43,8 @@ public partial class StudioTool {
   bool OnFront(Vector3 p, out Vector3 at, out Piece side) { at = p; side = null; float best = 1e9f; foreach (var q in Good_) if (!q.noRoad && OnFront(q, p, out var v) && Flat(v - p) < best) { best = Flat(v - p); at = v; side = q; } return side != null; }
   static bool OnFront(Piece q, Vector3 p, out Vector3 at) { at = p; float best = 1e9f; foreach (int i in q.fronts) { Vector3 a = q.ring[i], b = q.ring[(i + 1) % q.ring.Count]; float l = Flat(b - a); if (l < 3) continue; float t = Mathf.Clamp(Vector3.Dot(p - a, b - a) / (l * l), Mathf.Min(.5f, 3 / l), 1 - Mathf.Min(.5f, 3 / l)); var v = Vector3.Lerp(a, b, t); v.y = 0; float d = Flat(v - p); if (d < best) { best = d; at = v; } } return best < 1e8f; }
 
-  static double Cost(Plan p) => p.props.Sum(e => e.flat ? 10.0 : 60.0) + p.trees.Count * 5.0 + p.paths.Count * 60.0 + p.border.Count * 60.0 + p.area * .5;
+  static double Cost(Plan p) => p.props.Sum(e => e.flat ? 2.0 : 15.0) + p.trees.Count * 5.0 + (p.paths.Count + p.border.Count) * 15.0 + p.area * .5; // hundreds of small pieces: a quarter of what the game asks for a single prop
+  float Monthly() => Good_.Sum(q => Upkeep.Monthly(K.name, (float)q.plan.area));
   double Cost() => Good_.Sum(q => Cost(q.plan));
   string Note() { var l = Good_.Select(q => q.plan.note).Where(n => !string.IsNullOrEmpty(n)).ToList(); int n = Good_.Count(); return n < 2 ? l.FirstOrDefault() ?? "" : $"{n} parts" + (l.Count > 0 ? ": " + string.Join(" + ", l.Take(3)) : ""); }
   string Rest() { int bad = pieces.Count(q => q.problem != null); return bad > 0 && problem == null ? $"{bad} part{(bad > 1 ? "s" : "")} left as it is: {pieces.First(q => q.problem != null).problem.ToLower()}" : noRoad ? (motorway ? "Only a motorway beside it: no entrance" : "No road beside it") : null; }
