@@ -14,7 +14,7 @@ def turned(m, c, x, y, prof, seg=20, smooth=True):   # a shape turned on a lathe
     f = m.bm.faces.new(R0[-1]); f.material_index = m.mi(c)
 def ball(m, c, x, y, z, r_, sub=2):
     vs = bmesh.ops.create_icosphere(m.bm, subdivisions=sub, radius=r_)['verts']; bmesh.ops.translate(m.bm, vec=Vector((x, y, z)), verts=vs); q = m.mi(c); [(setattr(f, 'material_index', q), setattr(f, 'smooth', True)) for f in {f for v in vs for f in v.link_faces}]
-def cone(m, x, y, r_=.55, h=1.9, z=0): turned(m, 'hedge', x, y, seg=32, prof=[(r_ * .8, z), (r_, z + .16), (r_ * .97, z + .4), (r_ * .72, z + h * .5), (r_ * .4, z + h * .8), (r_ * .12, z + h * .97), (.03, z + h)])
+def cone(m, x, y, r_=.55, h=1.9, z=0): turned(m, 'hedge', x, y, seg=40, prof=[(r_ * .84, z)] + [(max(.02, r_ * (1 - t) ** .8 * min(1, .86 + t * 2.2) * (1 + .012 * math.sin(t * 40))), z + .04 + t * (h - .04)) for t in [k / 18 for k in range(19)]])
 def arc_hedge(m, x, y, r_, a0, a1, w=.42, h=.5, n=12):
     for k in range(n):
         a, b = R(a0 + (a1 - a0) * k / n), R(a0 + (a1 - a0) * (k + 1) / n); P = [(x + q * math.cos(t), y + q * math.sin(t)) for q, t in ((r_ - w / 2, a), (r_ + w / 2, a), (r_ + w / 2, b), (r_ - w / 2, b))]
@@ -103,7 +103,7 @@ w2, d2, h2 = 6, 9.4, 3.6; x1, y1 = 5.0, .2; m.box('clad', (x1, y1, h2 / 2 + .06)
 for s in (-1, 1): T_ = (x1 + s * (w2 / 2 + .7) / 2, y1 - .3, h2 + 2.6 - (w2 / 2 + .7) / 2 * math.tan(a)); V_ = [(x1, h2 + 2.6 + .1), (x1 + s * (w2 / 2 + .7), h2 + 2.6 + .1 - (w2 / 2 + .7) * math.tan(a))]; ya, yb = y1 - d2 / 2 - 1.5, y1 + d2 / 2 + .6; f0 = [(V_[0][0], ya, V_[0][1]), (V_[1][0], ya, V_[1][1]), (V_[1][0], yb, V_[1][1]), (V_[0][0], yb, V_[0][1])]; quad(m, 'seam', f0[::s]); quad(m, 'lum', [(x, y, z - .16) for x, y, z in f0][::-s]); quad(m, 'lum', [(V_[0][0], ya, V_[0][1]), (V_[0][0], ya, V_[0][1] - .2), (V_[1][0], ya, V_[1][1] - .2), (V_[1][0], ya, V_[1][1])][::s])
 m.box('steel', (x1, y1 - .45, h2 + 2.72), (.3, d2 + 2.1, .08)); yf = y1 - d2 / 2
 for e in (-1, 1): quad(m, 'pane' if e < 0 else 'clad', [(x1 - w2 / 2 + .2, y1 + e * (d2 / 2 + .02), h2 - .1), (x1 + w2 / 2 - .2, y1 + e * (d2 / 2 + .02), h2 - .1), (x1, y1 + e * (d2 / 2 + .02), h2 + 2.35)][::-e])
-glass(m, x1, yf, .3, 5.2, 3.0, 4, 'char'); [tube(m, 'wood', (x1 + s * 2.9, yf - 1.2, 0), (x1 + s * 2.9, yf - 1.2, h2 + .02), .13, 12) for s in (-1, 1)]; m.box('wood', (x1, yf - 1.2, h2 + .05), (6.2, .2, .24)); m.box('lum', (x1, yf - .1, h2 + .12), (5.6, .12, .5)); words(m, 'VISITOR CENTRE', 'white', x1, yf - .18, h2 + .12, .42)
+glass(m, x1, yf, .3, 5.2, 3.0, 4, 'char'); [tube(m, 'wood', (x1 + s * 2.9, yf - 1.2, 0), (x1 + s * 2.9, yf - 1.2, h2 + .02), .13, 12) for s in (-1, 1)]; m.box('wood', (x1, yf - 1.2, h2 + .05), (6.2, .2, .24)); m.box('signgreen', (x1, yf - 1.34, h2 + .16), (5.3, .08, .62)); words(m, 'VISITOR CENTRE', 'white', x1, yf - 1.42, h2 + .16, .46)
 for x in (-7.2, -4.4, -1.6): m.box('wood', (x, -4.4, .74), (1.7, .72, .06)); [m.box('wood', (x, -4.4 + s * .68, .45), (1.7, .28, .05)) for s in (-1, 1)]; [m.box('dark', (x + e * .6, -4.4, .4), (.06, 1.3, .06)) for e in (-1, 1)]; [m.box('dark', (x + e * .6, -4.4 + s * .4, .36), (.06, .06, .72)) for e in (-1, 1) for s in (-1, 1)]
 m.box('wood', (-9.2, -6.6, 1.0), (.12, .12, 2.0)); m.box('wood', (-7.6, -6.6, 1.0), (.12, .12, 2.0)); m.box('signgreen', (-8.4, -6.62, 1.35), (1.5, .06, 1.0)); [m.box('white', (-8.4, -6.66, 1.65 - k * .2), (1.1 - k * .15, .02, .06)) for k in range(4)]; m.box('seam', (-8.4, -6.6, 2.08), (2.1, .5, .07)); [bush(m, x, y, .5, 'hedge', 0, 3) for x, y in ((9.4, -5.4), (9.4, -4), (.8, -5.6))]; m.save('PC Visitor centre')
 
@@ -111,7 +111,7 @@ m.box('wood', (-9.2, -6.6, 1.0), (.12, .12, 2.0)); m.box('wood', (-7.6, -6.6, 1.
 def fruit(m, x, y, z, w, d, c, r):
     m.box('lum', (x, y, z), (w, d, .05)); [m.box('lum', (x, y + e * d / 2, z + .08), (w, .025, .18)) for e in (-1, 1)]; [m.box('lum', (x + e * w / 2, y, z + .08), (.025, d, .18)) for e in (-1, 1)]
     for a in range(4):
-        for b in range(3): ball(m, c, x - w * .36 + a * w * .24, y - d * .3 + b * d * .3, z + .1 + r.uniform(0, .03), .07, 1)
+        for b in range(3): ball(m, c, x - w * .36 + a * w * .24, y - d * .3 + b * d * .3, z + .1 + r.uniform(0, .03), .07, 2)
 for name, c1, seed, goods in (('PC Stall red', 'signred', 1, 0), ('PC Stall green', 'signgreen', 2, 0), ('PC Stall blue', 'signblue', 3, 1), ('PC Stall yellow', 'sun', 4, 2)):
     m = M(); r = random.Random(seed); w, d = 3.2, 2.4; [tube(m, 'steel', (sx * w / 2, sy * d / 2, 0), (sx * w / 2, sy * d / 2, 2.2), .03, 8) for sx in (-1, 1) for sy in (-1, 1)]; [tube(m, 'steel', (sx * w / 2, 0, 2.2), (sx * w / 2, 0, 2.85), .03, 8) for sx in (-1, 1)]; n = 10
     for k in range(n):
@@ -128,28 +128,33 @@ for name, c1, seed, goods in (('PC Stall red', 'signred', 1, 0), ('PC Stall gree
         for k in range(12): m.cyl(('sun', 'cream', 'fruito')[k % 3], (-1.3 + k * .235, -d / 2 + .75, 1.39), .09, .13, 'Z', 14)
     else:   # flowers in buckets
         for i in range(6):
-            for j, (y, z) in enumerate(((-d / 2 - .1, 0), (-d / 2 + .3, .88), (-d / 2 + .8, .88))): x = -1.3 + i * .52; m.cyl(('steel', 'signblue', 'white')[(i + j) % 3], (x, y, z + .15), .15, .3, 'Z', 14); clump(m, FLOWERS[(i * 3 + j) % len(FLOWERS)], x, y, z + .42, .5, 3, 25, r.random() * 6)
+            for j, (y, z) in enumerate(((-d / 2 - .1, 0), (-d / 2 + .3, .88), (-d / 2 + .8, .88))): x = -1.3 + i * .52; turned(m, ('steel', 'signblue', 'white')[(i + j) % 3], x, y, [(.11, z), (.15, z + .29), (.165, z + .3), (.165, z + .32), (.14, z + .32), (.135, z + .27)], 28); clump(m, FLOWERS[(i * 3 + j) % len(FLOWERS)], x, y, z + .42, .5, 3, 25, r.random() * 6)
     m.box('dark', (1.15, -d / 2 - .33, 1.62), (.55, .03, .4)); [m.box('white', (1.15, -d / 2 - .35, 1.72 - k * .1), (.38 - .08 * k, .01, .035)) for k in range(3)]; m.save(name)
 # food trucks: rounded step van with a serving hatch, awning and menu. 6.4 x 2.4 m, hatch to the front
 for name, c1, c2, text in (('PC Food truck', 'aqua', 'sun', 'TACOS'), ('PC Food truck 2', 'signred', 'cream', 'BURGERS'), ('PC Food truck 3', 'cream', 'signgreen', 'COFFEE')):
     m = M(); L_, W, z0, z1 = 5.0, 2.2, .45, 2.95; sec = lambda x, w, zt, r_=.22: [(x, -w / 2, z0), (x, w / 2, z0), (x, w / 2, zt - r_), (x, w / 2 - r_ * .3, zt - r_ * .3), (x, w / 2 - r_, zt), (x, -w / 2 + r_, zt), (x, -w / 2 + r_ * .3, zt - r_ * .3), (x, -w / 2, zt - r_)]
     loft(m, c1, [sec(-2.1, W, z1), sec(3.0, W, z1)]); loft(m, c1, [sec(-3.25, W * .93, 1.45), sec(-3.1, W * .96, 1.6), sec(-2.75, W * .98, 1.72), sec(-2.1, W, 2.62)]); m.box(c2, (.45, 0, .82), (5.12, W + .03, .3)); m.box('dark', (0, 0, .42), (6.0, W - .3, .2))
     quad(m, 'pane', [(-2.72, -W * .43, 1.8), (-2.14, -W * .43, 2.52), (-2.14, W * .43, 2.52), (-2.72, W * .43, 1.8)]); [quad(m, 'pane', [(-2.05, s * (W / 2 + .012), 1.65), (-1.35, s * (W / 2 + .012), 1.65), (-1.35, s * (W / 2 + .012), 2.45), (-2.05, s * (W / 2 + .012), 2.45)][::-s]) for s in (-1, 1)]
-    for x in (-2.35, 1.9): [(m.cyl('dark', (x, s * (W / 2 - .14), .4), .4, .26, 'Y', 28), m.cyl('steel', (x, s * (W / 2 + .0), .4), .22, .03, 'Y', 20)) for s in (-1, 1)]
+    for x in (-2.35, 1.9): [(m.cyl('dark', (x, s * (W / 2 - .14), .4), .4, .26, 'Y', 28), m.cyl('steel', (x, s * (W / 2 + .0), .4), .25, .03, 'Y', 28), m.cyl('grey', (x, s * (W / 2 + .012), .4), .2, .03, 'Y', 28), [m.cyl('dark', (x + .145 * math.cos(6.2832 * q / 8), s * (W / 2 + .016), .4 + .145 * math.sin(6.2832 * q / 8)), .034, .03, 'Y', 12) for q in range(8)], m.cyl('steel', (x, s * (W / 2 + .03), .4), .075, .05, 'Y', 16)) for s in (-1, 1)]
     y = -W / 2; m.box('dark', (.9, y - .005, 1.85), (2.9, .04, 1.05)); m.box('steel', (.9, y - .2, 1.32), (3.0, .42, .05)); m.box('lum', (.9, y + .25, 1.75), (2.7, .04, .6)) if False else None
     [m.box(('white', c2)[k % 2], (-.42 + k * .33, y - .55, 2.45), (.33, 1.15, .04), 0, R(14)) for k in range(9)]; [tube(m, 'steel', (.9 + s * 1.4, y - .02, 1.5), (.9 + s * 1.4, y - 1.05, 2.3), .018, 6) for s in (-1, 1)]; words(m, text, 'white' if c1 != 'cream' else 'signgreen', .9, y - .03, 2.72, .3) if False else words(m, text, 'white' if c2 != 'cream' and c2 != 'sun' else 'dark', .9, y - .03, .82, .24)
     m.box('dark', (2.75, y - .02, 1.9), (.4, .03, .8)); [m.box('white', (2.75, y - .04, 2.15 - k * .14), (.28 - .03 * (k % 3), .01, .04)) for k in range(5)]; m.box('steel', (1.8, .1, 3.05), (.7, .6, .28)); m.cyl('steel', (.4, .3, 3.12), .16, .42, 'Z', 14); m.box('white', (-.6, 0, 3.0), (.9, .9, .14)); [m.box('sun', (-3.26, s * .75, .95), (.05, .28, .18)) for s in (-1, 1)]; m.box('steel', (-3.33, 0, .55), (.12, 2.1, .18)); m.box('dark', (-3.27, 0, 1.0), (.05, 1.0, .3)); m.box('steel', (3.05, 0, .5), (.12, 2.1, .16)); [m.box('red', (3.02, s * .95, 1.0), (.04, .14, .3)) for s in (-1, 1)]; m.save(name)
 # round planter with a seat edge and a small tree's room of flowers. d 4.4 m
-m = M(); turned(m, 'ashlar', 0, 0, [(1.7, 0), (1.7, .42), (1.35, .44)], 40, False); turned(m, 'wood', 0, 0, [(2.05, .4), (2.1, .43), (2.1, .48), (1.62, .49)], 40, False); turned(m, 'ashlar', 0, 0, [(1.6, .42), (1.6, .78), (1.4, .8)], 40, False); m.cyl('mulch', (0, 0, .72), 1.42, .1, 'Z', 40); r = random.Random(3)
+m = M(); turned(m, 'ashlar', 0, 0, [(1.7, 0), (1.7, .42), (1.35, .44)], 72, False); turned(m, 'wood', 0, 0, [(2.05, .4), (2.1, .43), (2.1, .48), (1.62, .49)], 72, False); turned(m, 'ashlar', 0, 0, [(1.6, .42), (1.6, .78), (1.4, .8)], 72, False); m.cyl('mulch', (0, 0, .79), 1.38, .05, 'Z', 64); r = random.Random(3)
 for k in range(26): a, q = r.random() * 6.28, 1.2 * math.sqrt(r.random()); clump(m, r.choice(('purple', 'whitefl', 'leafy1', 'pinkfl', 'leafy2')), q * math.cos(a), q * math.sin(a), .95 + r.uniform(0, .15) + (1.2 - q) * .3, r.uniform(.5, .75), 3, 30, r.random() * 6)
 bush(m, 0, 0, .62, 'hedge', .8, 2); m.save('PC Planter')
 
 # car park: barrier with ticket machine on a kerbed island; chargers
-m = M(); m.box('kerb', (0, 0, .06), (.9, 4.6, .22)); m.box('sun', (0, -1.6, .75), (.36, .36, 1.2)); m.box('dark', (0, -1.79, 1.1), (.24, .02, .22)); m.box('white', (0, -1.6, 1.38), (.44, .44, .08)); m.box('signred', (0, .4, .65), (.4, .4, 1.0)); m.cyl('steel', (.22, .4, 1.0), .09, .1, 'X', 14)
+m = M(); m.box('kerb', (0, 0, .06), (.9, 4.6, .22)); rb(m, 'char', (0, -1.6, .22), (.5, .46, .12), .02)
+for s in (-1, 1): rb(m, 'dark', (s * .2, -1.6, 1.28), (.05, .3, .26), .015); m.box('pane', (s * .228, -1.62, 1.31), (.01, .2, .14)); m.box('steel', (s * .19, -1.6, 1.04), (.05, .22, .07)); m.box('dark', (s * .2, -1.6, 1.04), (.05, .16, .02)); m.cyl('signgreen', (s * .2, -1.52, .92), .03, .04, 'X', 14); m.box('white', (s * .19, -1.66, .9), (.03, .1, .1)); m.box('signblue', (s * .19, -1.6, .62), (.02, .3, .22))
+rb(m, 'sun', (0, -1.6, .82), (.38, .4, 1.14), .06); rb(m, 'char', (0, -1.62, 1.44), (.56, .54, .09), .04); rb(m, 'char', (0, .4, .22), (.5, .5, .12), .02); rb(m, 'signred', (0, .4, .7), (.38, .42, .98), .06); rb(m, 'char', (0, .4, 1.22), (.42, .46, .08), .03); m.box('dark', (0, .185, .62), (.24, .01, .5)); m.box('steel', (.09, .18, .66), (.02, .02, .1)); m.box('white', (0, .183, 1.04), (.26, .01, .09)); m.cyl('steel', (.22, .4, 1.0), .1, .14, 'X', 24); m.cyl('dark', (.3, .4, 1.0), .05, .03, 'X', 16)
 for k in range(6): q = .3 + k * .42; tube(m, 'white' if k % 2 else 'signred', (.24 + (q - .21) * .14, .4, 1.0 + (q - .21) * .99), (.24 + (q + .21) * .14, .4, 1.0 + (q + .21) * .99), .05, 8)   # the arm stands open: cars drive through
-m.box('sun', (0, 2.1, .45), (.16, .16, .7)); m.box('signblue', (0, -2.15, 2.4), (.8, .06, .8)); m.cyl('steel', (0, -2.1, 1.2), .04, 2.4, 'Z', 10); words(m, 'P', 'white', 0, -2.2, 2.4, .6); m.save('PC Barrier')
+m.cyl('sun', (0, 2.1, .5), .08, .72, 'Z', 20); m.cyl('white', (0, 2.1, .72), .083, .1, 'Z', 20); rb(m, 'signblue', (0, -2.15, 2.4), (.8, .06, .8), .02); m.box('white', (0, -2.125, 2.4), (.84, .03, .84)); m.cyl('steel', (0, -2.1, 1.2), .04, 2.4, 'Z', 10); words(m, 'P', 'white', 0, -2.2, 2.4, .6); m.save('PC Barrier')
 m = M(); m.box('kerb', (0, 0, .05), (2.2, .7, .16))
-for s in (-1, 1): m.box('white', (s * .7, 0, .9), (.42, .3, 1.6)); m.box('signgreen', (s * .7, 0, 1.76), (.44, .32, .14)); m.box('dark', (s * .7, -.16, 1.35), (.28, .02, .3)); pts = [(s * .7 + .22, -.05, 1.1), (s * .7 + .36, -.12, .7), (s * .7 + .3, -.16, .4), (s * .7 + .16, -.17, .8)]; [tube(m, 'dark', p, q, .025, 7) for p, q in zip(pts, pts[1:])]
+for s in (-1, 1):   # a post with a rounded cabinet, a screen under a hood, a light band, and a cable that hangs in a loop from its holster
+    x = s * .7; rb(m, 'char', (x, 0, .18), (.52, .4, .12), .02); rb(m, 'white', (x, 0, .98), (.44, .32, 1.56), .07); rb(m, 'signgreen', (x, 0, 1.8), (.45, .33, .14), .06); rb(m, 'dark', (x, -.15, 1.36), (.34, .05, .44), .02); m.box('pane', (x, -.178, 1.42), (.26, .01, .2)); [m.box('white', (x - .07 + k * .07, -.178, 1.24), (.04, .01, .04)) for k in range(3)]; m.box('signgreen', (x, -.163, .98), (.3, .01, .035)); [m.box('grey', (x, -.162, .4 + k * .045), (.26, .01, .018)) for k in range(6)]
+    rb(m, 'dark', (x + .24, -.02, 1.12), (.1, .16, .24), .03); rb(m, 'dark', (x + .3, -.1, 1.12), (.09, .16, .1), .03); hose(m, 'rubber', (x + .3, -.17, 1.1), (x + .2, -.12, .62), .42, .02, 18, (.1, -.1, 0))
+for s in (-1, 1): m.cyl('sun', (s * 1.02, -.24, .42), .055, .62, 'Z', 16)
 m.save('PC Charger')
 
 # wind farm: the transformer cabin with its steps and sign

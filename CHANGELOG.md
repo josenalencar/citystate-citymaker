@@ -27,6 +27,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - No more thin strips of grass between paved rows in retail parks.
+- A city with Citymaker places can now be opened without the mod: plain markers stand where its models were, and the places are back when the mod is back. Before, such a city did not load. **Open and save an older city once with 1.1 before you remove the mod.**
+- A city still loads, with the right seats, after another mod with models is removed.
 
 ### Not tested
 

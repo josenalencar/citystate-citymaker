@@ -2,12 +2,11 @@
 # Local frame: the wall line is y = 0, the low level lies in front of it (-Y, z = 0), the high level behind it (z = RISE).
 import os
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'props.py')).read(); exec(_src[:_src.index('# ---- ground pieces')])
-TEXMAP.update({'ashlar': ('lightstone', 2.4)}); PAL.update({'pondw': (.07, .17, .17), 'ashlar': (0.72, 0.69, 0.62), 'coping': (0.74, 0.72, 0.67), 'iron2': (0.13, 0.14, 0.15), 'oak': (0.50, 0.33, 0.18), 'lampw': (0.95, 0.88, 0.70)})
+TEXMAP.update({'ashlar': ('lightstone', 2.4)}); PAL.update({'pondw': (.07, .17, .17), 'ashlar': (0.72, 0.69, 0.62), 'coping': (0.74, 0.72, 0.67), 'foam': (.62, .72, .74), 'iron2': (0.13, 0.14, 0.15), 'oak': (0.50, 0.33, 0.18), 'lampw': (0.95, 0.88, 0.70)})
 RISE = 1.5; BACK = .5
 def wall(m, w, x=0, lip=.16):   # a retaining wall with a plinth, a face set back in panels and a coping stone
     m.box('ashlar', (x, .22, RISE / 2 - .4), (w, .44, RISE + .8)); m.box('ashlar', (x, .18, .06), (w, .56, .52)); m.box('coping', (x, .2, RISE + lip / 2 - .02), (w, .6, lip))
-    n = max(1, round(w / 2))
-    for k in range(n): m.box('coping', (x - w / 2 + (k + .5) * w / n - w / n / 2 + .06, -.02, RISE / 2 + .1), (.12, .1, RISE - .42)) if k else None
+    if w > 3: m.box('ashlar', (x, -.03, RISE / 2 + .1), (.5, .16, RISE - .24)); m.box('coping', (x, -.04, RISE + lip / 2 - .02), (.64, .34, lip + .02))   # a broad pier in the middle of a long piece
 def rail(m, x0, x1, y, z, h=.95):   # light iron railing with a wooden hand rail
     L = x1 - x0; n = max(1, round(L / 2))
     for k in range(n + 1): m.box('iron2', (x0 + L * k / n, y, z + h / 2), (.05, .05, h))
@@ -53,11 +52,14 @@ m = M(); W_ = 3.2; n = 5; rd = .62
 for k in range(n):
     z = (k + 1) * RISE / n; y1 = .5; y0 = y1 - (n - k) * rd; m.box('ashlar', (0, (y0 + y1) / 2, z / 2 - .24), (W_, y1 - y0, z + .3)); m.box('pondw', (0, y0 + rd / 2, z - .05), (W_ - .1, rd - .03, .06)); m.box('pondw', (0, y0 - .02, z - RISE / n / 2 - .03), (W_ - .3, .03, RISE / n))
 yb = .5 - n * rd
-for k in range(n):   # white water where it falls
+rw = random.Random(17)
+for k in range(n):   # thin threads of white water where it falls, foam at the foot; the water itself stays dark
     z = (k + 1) * RISE / n; y0 = .5 - (n - k) * rd
-    for q in range(9): m.box('white', (-1.3 + q * .325 + (k % 2) * .1, y0 - .04, z - RISE / n / 2 - .02), (.09, .02, RISE / n * .9))
+    hf = RISE / n if k else .13
+    for q in range(46): t_ = rw.uniform(.25, 1) ** .7; x_ = rw.uniform(-1.42, 1.42); m.box('foam', (x_, y0 - .037 - rw.random() * .008, z - .03 - t_ * hf * .46), (rw.uniform(.007, .03), .012, t_ * hf * .9))
+    for q in range(34): sph(m, 'foam', (rw.uniform(-1.42, 1.42), y0 - .07 - rw.random() ** 2 * .16, z - RISE / n - .02 if k else .215), rw.uniform(.02, .05), .35)
 for s in (-1, 1): m.box('ashlar', (s * (W_ / 2 + .2), (yb + .5) / 2, RISE / 2), (.4, .5 - yb, RISE + .8)); m.box('coping', (s * (W_ / 2 + .2), (yb + .5) / 2, RISE + .44), (.5, .6 - yb, .1))
-m.box('ashlar', (0, yb - 1.1, .02), (W_ + 1.6, 2.2, .64)); m.box('coping', (0, yb - 1.1, .36), (W_ + 1.7, 2.3, .07)); m.box('pondw', (0, yb - 1.05, .39), (W_ + 1.0, 1.7, .04)); m.save('PC Cascade')
+m.box('ashlar', (0, yb - 1.1, -.18), (W_ + 1.6, 2.2, .64)); m.box('coping', (0, yb - 1.1, .16), (W_ + 1.7, 2.3, .07)); m.box('pondw', (0, yb - 1.05, .19), (W_ + 1.0, 1.7, .04)); m.save('PC Cascade')
 # end pillar with a lantern
 m = M(); m.box('ashlar', (0, .22, .75), (.8, .8, 2.6)); m.box('coping', (0, .22, 2.1), (.96, .96, .14)); m.box('iron2', (0, .22, 2.24), (.34, .34, .14)); m.box('lampw', (0, .22, 2.46), (.26, .26, .32))
 for sx in (-1, 1):

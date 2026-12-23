@@ -37,9 +37,9 @@ m.box('steel', (-.5, 4.1, 8.5), (.9, .7, 17)); m.box('gsheet', (-.5, 4.1, 17.3),
 [tube(m, 'steel', (-.5, 4.0, 16.8), (x, 0, h_), .16, 12) for x, h_ in zip(xs + [11.4], (9.9, 9.9, 9.9, 11))]; m.save('PC Grain bins')
 # slurry tank: a low round concrete tank with steps, rail and stirrer
 m = M(); r = 7.6; n = 64
-for (ra, za), (rb, zb), c in (((r, 0), (r, 2.6), 'ashlar'), ((r, 2.6), (r - .3, 2.6), 'concrete'), ((r - .3, 2.6), (r - .3, 1.7), 'concrete'), ((r - .3, 1.75), (0.01, 1.75), 'dark')):
+for (ra, za), (rb, zb), c in (((r, 0), (r, 2.6), 'ashlar'), ((r, 2.6), (r - .3, 2.6), 'concrete'), ((r - .3, 2.6), (r - .3, 1.7), 'concrete')):
     for k in range(n):
         t0, t1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n; f = m.bm.faces.new([m.bm.verts.new((q * math.cos(t), q * math.sin(t), z)) for q, t, z in ((ra, t0, za), (ra, t1, za), (rb, t1, zb), (rb, t0, zb))]); f.material_index = m.mi(c); f.smooth = c == 'ashlar'
-[m.cyl('steel', (r * math.cos(6.283 * k / 32), r * math.sin(6.283 * k / 32), 3.1), .035, 1.0, 'Z', 8) for k in range(32)]
+m.cyl('dark', (0, 0, 1.7), r - .3, .1, 'Z', 64); [m.cyl('steel', (r * math.cos(6.283 * k / 32), r * math.sin(6.283 * k / 32), 3.1), .035, 1.0, 'Z', 8) for k in range(32)]
 for z in (3.1, 3.58): [tube(m, 'steel', (r * math.cos(6.283 * k / 32), r * math.sin(6.283 * k / 32), z), (r * math.cos(6.283 * (k + 1) / 32), r * math.sin(6.283 * (k + 1) / 32), z), .03, 6) for k in range(32)]
 [m.box('steel', (0, -r - .25 - k * .28, 2.45 - k * .28), (1.0, .28, .06)) for k in range(9)]; [tube(m, 'steel', (s * .5, -r - .1, 2.6), (s * .5, -r - 2.7, 0), .05, 8) for s in (-1, 1)]; tube(m, 'signred', (2, -r - 1, 2.4), (1, -r * .4, 1.8), .09, 12); m.box('signred', (2.05, -r - 1.2, 2.2), (.7, .9, .7)); [m.box('steel', (2.05 + a, -r - 1.2 + b, .95), (.08, .08, 1.9)) for a in (-.28, .28) for b in (-.36, .36)]; m.box('steel', (2.05, -r - 1.2, 1.84), (.8, 1.0, .06)); m.cyl('dark', (2.05, -r - 1.2, 2.66), .22, .3, 'Z', 16); m.save('PC Slurry tank')

@@ -5,7 +5,7 @@ using System; using ParkComposer; using UnityEngine;
 static class Slopes {
   internal static void Lay(Place pl) {
     if (pl.tilt == Vector2.zero) return; var lean = Quaternion.FromToRotation(Vector3.up, new Vector3(-pl.tilt.x, 1, -pl.tilt.y).normalized); VPIGPropManager.BeginBatch();
-    try { foreach (var e in DataManager._.allProps) { if (e.go == null || e.data.propIndex < 0 || !pl.props.Contains(Place.Key(e.data.position)) || !pl.Near(e.data.position)) continue; var d = PropsLibrary._.playerProps[e.data.propIndex]; if (!Flat(d.prefab)) continue; var t = e.go.transform; t.rotation = lean * Quaternion.Euler(0, e.data.rotation, 0); VPIGPropManager.Unregister(e.go); VPIGPropManager.Register(e.go, d.prefab, t.localToWorldMatrix, d.propSize); } }
+    try { foreach (var e in DataManager._.allProps) { if (e.go == null || !pl.props.Contains(Place.Key(e.data.position)) || !pl.Near(e.data.position)) continue; int k = ByName.Index(e.data); if (k < 0) continue; var d = PropsLibrary._.playerProps[k]; if (!Flat(d.prefab)) continue; var t = e.go.transform; t.rotation = lean * Quaternion.Euler(0, e.data.rotation, 0); VPIGPropManager.Unregister(e.go); VPIGPropManager.Register(e.go, d.prefab, t.localToWorldMatrix, d.propSize); } }
     finally { VPIGPropManager.EndBatch(); } }
   static bool Flat(GameObject g) { if (!g.name.StartsWith("PC ") || !g.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null) return false; var s = f.sharedMesh.bounds.size; return s.y < .7f && Mathf.Max(s.x, s.z) >= .9f; }
 }

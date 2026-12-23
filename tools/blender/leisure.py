@@ -89,7 +89,7 @@ def abin(m, x, y, z, rz, r, full):
     [B_('wood', (a * .5, 0, .06), (.12, 1.18, .12)) for a in (-1, 0, 1)]; B_('dark', (0, 0, .5), (1.12, 1.1, .3))
     if full:
         for i in range(6):
-            for j in range(6): a = T @ Vector((-.45 + i * .18 + r.uniform(-.03, .03), -.45 + j * .18 + r.uniform(-.03, .03), .72 + .12 * (1 - (abs(i - 2.5) + abs(j - 2.5)) / 5) + r.uniform(0, .03))); vs = bmesh.ops.create_icosphere(m.bm, subdivisions=1, radius=.105)['verts']; bmesh.ops.translate(m.bm, vec=a, verts=vs); q = m.mi(r.choice(['signred', 'signred', 'signred', 'rubo', 'rubg'])); [(setattr(f, 'material_index', q), setattr(f, 'smooth', True)) for f in {f for v in vs for f in v.link_faces}]
+            for j in range(6): a = T @ Vector((-.45 + i * .18 + r.uniform(-.03, .03), -.45 + j * .18 + r.uniform(-.03, .03), .72 + .12 * (1 - (abs(i - 2.5) + abs(j - 2.5)) / 5) + r.uniform(0, .03))); vs = bmesh.ops.create_icosphere(m.bm, subdivisions=2, radius=.105)['verts']; bmesh.ops.translate(m.bm, vec=a, verts=vs); q = m.mi(r.choice(['signred', 'signred', 'signred', 'rubo', 'rubg'])); [(setattr(f, 'material_index', q), setattr(f, 'smooth', True)) for f in {f for v in vs for f in v.link_faces}]
 m = M(); r = random.Random(103)
 for i, h in enumerate((3, 2, 3, 1)): [abin(m, -2.0 + i * 1.34, .75, k * .84, r.uniform(-.05, .05), r, k == h - 1) for k in range(h)]
 for i, h in enumerate((1, 1, 2)): [abin(m, -1.6 + i * 1.42, -.75, k * .84, r.uniform(-.12, .12), r, k == h - 1) for k in range(h)]
