@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Orchards are planted in close rows with grass between them.
+- Nature reserves have wooden boardwalks, with a lookout tower or a timber shelter in the middle instead of a bandstand.
 - All water in the places has the same dark blue.
 - The Points button is now called Draw and comes first. After painting it becomes Edit corners.
 - When the ground is too steep, the message says how much height is allowed and which places follow the hill.
@@ -27,7 +28,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - No more thin strips of grass between paved rows in retail parks.
-- Places no longer drain the budget. The game billed every slab, kerb and lamp each month like a prop of its own. Public places now cost $20 a month per 200 m², at most $1,200, before the city's wage level. Farms, yards, shops, car parks, marinas, campsites and golf courses have no upkeep. Building one costs about a quarter of what it did, and the monthly cost is shown before you build.
+- Places no longer drain the budget. The game was billing every slab, kerb and lamp each month as a separate prop, which could add up to thousands for one place. Public places now cost $20 a month per 200 m² (nature reserves a quarter of that), at most $1,200 each, rising with the city's wage level. Farms, yards, shops, car parks, marinas, campsites, golf courses, solar and wind farms have no upkeep.
+- Building a place costs about a quarter of what it did, and the monthly cost is shown before you build.
 - Working places such as truck yards no longer raise the land value around them.
 - Removing the mod no longer stops a city from loading. Everything built with Citymaker disappears and the city goes on. If you install it again later, you start from scratch. **Open and save an older city once with 1.1 before you remove the mod.**
 - A city still loads, with the right seats, after another mod with models is removed.
