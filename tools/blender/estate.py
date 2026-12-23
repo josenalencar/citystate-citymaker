@@ -4,7 +4,7 @@ import os
 _d = os.path.dirname(os.path.abspath(__file__)); _src = open(os.path.join(_d, 'retail.py')).read(); exec(_src[:_src.index('# ---- small shops')])
 M.split = True   # no texture is stretched over a face larger than itself
 _p = open(os.path.join(_d, 'places2.py')).read(); _i = _p.index('def window('); exec(_p[_i:_p.index('m = M(); w, d, h = 7.4', _i)])
-PAL.update({'fruitg': (.36, .52, .24), 'fruito': (.78, .42, .16)})
+PAL.update({'pondw': (.07, .17, .17), 'fruitg': (.36, .52, .24), 'fruito': (.78, .42, .16)})
 _clump = clump
 def clump(m, reg, x, y, z, size, *a): _clump(m, reg, x, y, z, size * (.42 if reg in BLOOMS else 1), *a)   # one bloom per sprite: keep it flower-sized
 def turned(m, c, x, y, prof, seg=20, smooth=True):   # a shape turned on a lathe: prof = [(radius, z), ...]
@@ -41,7 +41,7 @@ for name, pal in (('PC Parterre', ('roses', 'whitefl')), ('PC Parterre 2', ('blu
 m = M(); m.box('hedge', (0, 0, .3), (1.3, 1.3, .6)); turned(m, 'wood', 0, 0, [(.07, .5), (.07, 2.5)], 12); [turned(m, 'hedge', 0, 0, [(max(.02, q * math.sin(math.pi * t / 14)), z - q * .86 * math.cos(math.pi * t / 14)) for t in range(15)], 36) for q, z in ((.66, 1.12), (.5, 1.95), (.35, 2.6))]; m.save('PC Topiary')
 m = M(); cone(m, 0, 0, .85, 3.3); m.save('PC Topiary cone')
 # long pool with stone rim, water lilies, a jet at each end. 20 x 6 m
-m = M(); w, d = 19, 5; m.box('ashlar', (0, 0, -.08), (w + 1.4, d + 1.4, .22)); [m.box('ashlar', (0, s * d / 2, .2), (w + .5, .5, .42)) for s in (-1, 1)]; [m.box('ashlar', (s * w / 2, 0, .2), (.5, d, .42)) for s in (-1, 1)]; m.box('water', (0, 0, .15), (w - .4, d - .4, .1)); r = random.Random(5)
+m = M(); w, d = 19, 5; m.box('ashlar', (0, 0, -.08), (w + 1.4, d + 1.4, .22)); [m.box('ashlar', (0, s * d / 2, .2), (w + .5, .5, .42)) for s in (-1, 1)]; [m.box('ashlar', (s * w / 2, 0, .2), (.5, d, .42)) for s in (-1, 1)]; m.box('pondw', (0, 0, .15), (w - .4, d - .4, .1)); r = random.Random(5)
 for k in range(46):
     x, y = r.choice((-1, 1)) * r.uniform(1.2, 6.2), r.uniform(-1.9, 1.9); rr = r.uniform(.14, .27); m.cyl('leaf', (x, y, .212), rr, .012, 'Z', 14)
     if k % 6 == 0:

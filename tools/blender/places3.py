@@ -56,7 +56,7 @@ for s_ in (-1, 1):
     card(m, 'ironf', (s_ * 2.02, 1.12, .12), (0, 1.02, 0), (0, 0, 2.3))
 m.save('PC Cemetery gate')
 # ---- plaza landmarks
-PAL['basin'] = (.13, .34, .40)
+PAL['basin'] = (.07, .17, .17)   # one water everywhere: the dark blue of the ponds
 m = M(); lathe(m, ['stone', 'marble', 'marble', 'marble'], [(5.0, 0), (5.0, .55), (5.08, .62), (4.6, .62), (4.6, .3)], seg=56); lathe(m, 'basin', [(4.6, .46), (0, .46)], seg=40)   # great fountain
 lathe(m, 'marble', [(1.1, .3), (1.0, .7), (.55, 1.0), (.42, 1.7), (.7, 1.95), (2.2, 2.25), (2.35, 2.45), (2.15, 2.42)]); lathe(m, 'basin', [(2.15, 2.4), (0, 2.4)]); lathe(m, 'marble', [(.45, 2.3), (.3, 2.6), (.26, 3.3), (.45, 3.45), (1.15, 3.65), (1.22, 3.8), (1.08, 3.78)]); lathe(m, 'basin', [(1.08, 3.76), (0, 3.76)]); lathe(m, 'marble', [(.2, 3.7), (.3, 4.0), (.16, 4.35), (.26, 4.6), (0, 4.95)], seg=20)
 for k in range(16):   # falling water

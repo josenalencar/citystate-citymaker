@@ -22,7 +22,7 @@ def tower(m, x, y, z, roof_, post='signblue', s=1.7):   # platform on four posts
     m.box(roof_, (x, y, top - .02), (s * 1.2, s * 1.2, .06))
 def bars(m, c, x0, y0, x1, y1, z, h=.8, n=7):
     tube(m, c, (x0, y0, z + h), (x1, y1, z + h), .035, 8); tube(m, c, (x0, y0, z + .12), (x1, y1, z + .12), .025, 8); [tube(m, c, (x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, z + .12), (x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, z + h), .018, 6) for k in range(n + 1)]
-PAL.update({'rubb': (.13, .36, .52), 'rubg': (.36, .52, .24), 'rubo': (.78, .42, .16), 'water': (.18, .52, .62)})
+PAL.update({'rubb': (.13, .36, .52), 'rubg': (.36, .52, .24), 'rubo': (.78, .42, .16), 'pondw': (.07, .17, .17)})
 # playground, 20 x 15 m
 m = M(); blob(m, 'rubb', 0, 0, 9.4, 6.9, -.2, .07, 3); blob(m, 'rubg', -5.2, 1.4, 3.6, 3.9, 0, .085, 5); blob(m, 'rubo', 5.6, -2.6, 2.7, 2.6, 0, .085, 8); blob(m, 'rubg', 6.0, 3.4, 1.9, 1.7, 0, .085, 9)
 tower(m, -1.2, 1.2, 1.5, 'signred'); tower(m, 2.2, 1.6, 2.3, 'sun'); tower(m, -1.0, 4.4, 1.9, 'signgreen')
@@ -61,7 +61,7 @@ for x in (-3.8, 0, 3.8):
 m.save('PC Shelter')
 # pool: rounded basin in a paved terrace with loungers and parasols, a children's pool, a fence and a gate
 m = M(); r = random.Random(101); w, d = 24, 15; pw, pd = 13, 6.6; px, py = -2.6, 1.6; m.box('stone', (0, 0, -.03), (w, d, .22))
-m.box('white', (px, py, .02), (pw + .9, pd + .9, .26)); m.box('water', (px, py, .04), (pw, pd, .26)); [m.box('signblue', (px, py + k * 1.6, .176), (pw - 1.2, .16, .012)) for k in (-1, 0, 1)]; m.cyl('white', (8.2, 3.6, .02), 2.75, .26, 'Z', 48); m.cyl('water', (8.2, 3.6, .04), 2.4, .26, 'Z', 48); m.cyl('signred', (8.2, 3.6, 1.3), .07, 2.3, 'Z', 12); m.cyl('signred', (8.2, 3.6, 2.4), .9, .12, 'Z', 28); m.cyl('white', (8.2, 3.6, 2.5), .5, .1, 'Z', 24)
+m.box('white', (px, py, .02), (pw + .9, pd + .9, .26)); m.box('pondw', (px, py, .04), (pw, pd, .26)); [m.box('signblue', (px, py + k * 1.6, .176), (pw - 1.2, .16, .012)) for k in (-1, 0, 1)]; m.cyl('white', (8.2, 3.6, .02), 2.75, .26, 'Z', 48); m.cyl('pondw', (8.2, 3.6, .04), 2.4, .26, 'Z', 48); m.cyl('signred', (8.2, 3.6, 1.3), .07, 2.3, 'Z', 12); m.cyl('signred', (8.2, 3.6, 2.4), .9, .12, 'Z', 28); m.cyl('white', (8.2, 3.6, 2.5), .5, .1, 'Z', 24)
 for s in (-1, 1): X = px + s * (pw / 2 - .1); [tube(m, 'steel', (X + s * .5, py + e, .1), (X + s * .45, py + e, .95), .03, 8) or tube(m, 'steel', (X + s * .45, py + e, .95), (X - s * .35, py + e, .8), .03, 8) or tube(m, 'steel', (X - s * .35, py + e, .8), (X - s * .4, py + e, .1), .03, 8) for e in (-.3, .3)]
 slide(m, 'signblue', (px + pw / 2 + 1.4, py - 1.2, 1.9), (px + pw / 2 - 1.2, py - 1.2, .3), .6); [m.box('steel', (px + pw / 2 + 1.5 + e, py - 1.2 + g, .95), (.06, .06, 1.9)) for e in (0, .6) for g in (-.3, .3)]; [m.box('steel', (px + pw / 2 + 2.2 + .12 * (5 - k), py - 1.2, .3 + k * .3), (.2, .6, .05)) for k in range(6)]
 for k in range(8): x = -10.2 + k * 2.35; r.random(); lounger(m, x, -4.4, math.pi + r.uniform(-.1, .1), 'white', 'signblue' if k % 3 else 'cream'); k % 2 == 0 and umbrella(m, x + 1.15, -4.2, 'sun' if k % 4 else 'signred', 1.25, 2.4)
