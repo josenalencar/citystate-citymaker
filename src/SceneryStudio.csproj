@@ -7,6 +7,7 @@
   <Target Name="NeedGame" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(GameManaged)/Assembly-CSharp.dll')"><Error Text="Set GameManaged to the game's ..._Data/Managed folder" /></Target>
   <ItemGroup>
     <Compile Include="*.cs;../core/*.cs" />
+    <EmbeddedResource Include="dirt.png" LogicalName="dirt.png" />
     <Reference Include="$(GameManaged)/*.dll" Exclude="$(GameManaged)/System*.dll;$(GameManaged)/mscorlib.dll;$(GameManaged)/netstandard.dll"><Private>false</Private></Reference>
   </ItemGroup>
 </Project>

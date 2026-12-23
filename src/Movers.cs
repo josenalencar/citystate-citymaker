@@ -4,7 +4,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 public class PlaceHerd { public string kind; public int n; public List<Vector3> spots = new List<Vector3>(); }
 static class Movers {
   static GameObject root; internal static Roamer roamer;
-  public static void Rebuild() { if (root != null) UnityEngine.Object.Destroy(root); root = new GameObject("Studio movers"); roamer = root.AddComponent<Roamer>(); foreach (var p in SceneryStudio.Places) { foreach (var h in p.herds) roamer.Add(h, root.transform); foreach (var r in p.rotors) roamer.AddRotor(r, root.transform); } }
+  public static void Rebuild() { Dirt.Rebuild(); if (root != null) UnityEngine.Object.Destroy(root); root = new GameObject("Studio movers"); roamer = root.AddComponent<Roamer>(); foreach (var p in SceneryStudio.Places) { foreach (var h in p.herds) roamer.Add(h, root.transform); foreach (var r in p.rotors) roamer.AddRotor(r, root.transform); } }
   internal static GameObject Model(string prop, Transform parent) { int k = Content.Prop(prop); if (k < 0) return null; var pf = PropsLibrary._.playerProps[k].prefab; var mf = pf.GetComponent<MeshFilter>(); var mr = pf.GetComponent<MeshRenderer>(); if (mf == null || mr == null) return null; var g = new GameObject(prop); g.transform.SetParent(parent, false); g.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh; g.AddComponent<MeshRenderer>().sharedMaterials = mr.sharedMaterials; return g; }
   // saved after the places, so files of older versions still open
   const int Magic = 0x53543033;

@@ -9,6 +9,7 @@ static class Workplace {
   static Place PlaceOf(LotData d) => d == null || d.lotIndex < 0 ? null : SceneryStudio.Places.FirstOrDefault(p => p.lot == d.lotIndex);
   internal static bool Own(LotData d) => d != null && (making != null && ReferenceEquals(making.data, d) || d.estate >= (byte)EstateType.BR && d.estate <= (byte)EstateType.AI && d.state != LotState.Provisional && (d.blockData != null && d.blockData.Length == 0 && d.jobs > 0 || PlaceOf(d) != null));
   internal static bool Own(LotUnit lu) => lu != null && Own(lu.data);
+  internal static int Fleet(LotData d) { var p = PlaceOf(d); return p != null && p.kind == "Container yard" ? Mathf.Clamp(p.bays.Count * 2 / 3, 1, 24) : 0; }
   internal static int Jobs(LotData d) { var p = PlaceOf(d); return p != null ? p.jobs : pending > 0 && making != null && ReferenceEquals(making.data, d) ? pending : Mathf.Max(4, d.households?.Length ?? 0); } static int pending;
   static T Get<T>(object o, string n) => (T)o.GetType().GetField(n, Any).GetValue(o); static void Set(object o, string n, object v) => o.GetType().GetField(n, Any).SetValue(o, v); static object Call(object o, string n, params object[] a) => o.GetType().GetMethod(n, Any).Invoke(o, a);
 
@@ -45,6 +46,8 @@ static class Workplace {
 }
 
 [HarmonyPatch(typeof(LotBuilding), nameof(LotBuilding.ConstructBlockData))] static class NoBlocks { static bool Prefix(LotUnit lu) { if (!Workplace.Own(lu)) return true; int n = Workplace.Jobs(lu.data); lu.data.blockData = Array.Empty<BlockData>(); lu.data.SetJobs(n); return false; } }
+// freight is what a truck yard does: it takes on more of the city's deliveries than a factory with as many workers
+[HarmonyPatch(typeof(LotData), nameof(LotData.SetJobs))] static class YardFleet { static void Postfix(LotData __instance) { if (Workplace.Own(__instance)) __instance.deliveries = Mathf.Max(__instance.deliveries, Workplace.Fleet(__instance)); } }
 [HarmonyPatch(typeof(LotData), nameof(LotData.BuiltCapacity))] static class PlaceCapacity { [HarmonyPriority(Priority.Last)] static void Postfix(LotData __instance, ref int __result) { if (Workplace.Own(__instance)) __result = Workplace.Jobs(__instance); } }
 // everything the game would put on the lot is left out
 [HarmonyPatch] static class NoDressing {

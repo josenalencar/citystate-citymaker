@@ -27,3 +27,5 @@ for x in (-1.4, 1.4): m.box('white2', (x, 0, 1.05), (.9, .6, 1.7)); m.box('signr
 # paint on the ground: a slot for a trailer, a slot for a car
 def slot(name, w, d): m = M(); [m.box('line', (s * w / 2, 0, .066), (.12, d, .012)) for s in (-1, 1)]; m.box('line', (0, d / 2, .066), (w, .12, .012)); m.save(name)
 slot('PC Slot', 4.3, 13.6); slot('PC Car slot', 2.6, 5)
+# asphalt for the thin strips between two paved pieces: a little lower than both
+for k, n in ((4, 'PC Yard joint'), (1, 'PC Yard joint 1')): m = M(); m.box('tarmac', (0, 0, -.205), (k, 1, .5)); m.save(n)
