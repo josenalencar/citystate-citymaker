@@ -53,7 +53,7 @@ public partial class StudioTool {
     var sw = System.Diagnostics.Stopwatch.StartNew(); double cost = Cost(); var todo = Good_.ToList(); int group = todo.Count > 1 ? 1 + SceneryStudio.Places.Select(p => p.group).DefaultIfEmpty(0).Max() : 0; string note = Note(), name = K.name; pads.Clear(); int n = 0;
     foreach (var q in todo) { Use(q); BuildPiece(group); n += q.items.Count; }
     if (pads.Count > 0) PropTool._.LevelGround(new List<GameObject>(pads)); pads.Clear(); foreach (var (pl, trees, lay) in planting) TerrainBlend._.StartCoroutine(Plant(pl, trees, lay)); planting.Clear();
-    Budget._.Charge(cost); Cars.Rebuild(); Movers.Rebuild(); if (note.Length > 0) SGModAPI.Notify(name + ": " + note, 5); SFX._.PlayUI("prop"); SceneryStudio.I.Log($"built {name}: {todo.Count} parts, {n} props in {sw.ElapsedMilliseconds} ms"); seed++; Cancel(); }
+    Budget._.Charge(cost); Upkeep.Balance(); Cars.Rebuild(); Movers.Rebuild(); if (note.Length > 0) SGModAPI.Notify(name + ": " + note, 5); SFX._.PlayUI("prop"); SceneryStudio.I.Log($"built {name}: {todo.Count} parts, {n} props in {sw.ElapsedMilliseconds} ms"); seed++; Cancel(); }
   readonly List<GameObject> pads = new List<GameObject>(); readonly List<(Place, List<(byte, Vector3)>, Action)> planting = new List<(Place, List<(byte, Vector3)>, Action)>();
 
   // a levelled place must meet its road, and must not lie below the river or the sea next to it
