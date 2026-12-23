@@ -240,7 +240,7 @@ public partial class StudioTool : MonoBehaviour {
   public static string TestEntry(float x, float z) { instant = true; var t = SceneryStudio.Tool; if (t.ring.Count < 3) return "no area"; t.entries.Clear(); t.entries.Add(new Vector3(x, 0, z)); t.asked = true; t.Compose(); return $"{t.K.name}: {t.problem ?? "ok"} entrance {(t.entries.Count > 0 ? t.entries[0].ToString() : "-")} gate {(t.plan.gates.Count > 0 ? t.plan.gates[0].x + "," + t.plan.gates[0].z : "-")}"; }
   public static string TestFence(int what) { instant = true; var t = SceneryStudio.Tool; if (what == 0) t.FenceToggle(); else t.FenceNext(what); return $"{t.K.name}: fence {Fences.On(t.K)} {Fences.Label(t.K)} runs {(t.plan == null ? 0 : t.plan.border.Count)}"; }
   public static string Go() { var t = SceneryStudio.Tool; if (!t.Ready) return "nothing to build: " + t.problem; t.Build(); return "built, " + Workplace.last; }
-  public static string Parking() => Drivers.Status() + " || " + Workplace.Status() + " || " + (Movers.roamer != null ? Movers.roamer.Status + " || " + Movers.roamer.Stocked : "") + " || " + (Lamps.I != null ? Lamps.I.Status : "");
+  public static string Parking() => Drivers.Status() + " || " + Workplace.Status() + " || " + (Movers.roamer != null ? Movers.roamer.Status + " || " + Movers.roamer.Stocked : "") + " || " + (Lamps.I != null ? Lamps.I.Status : "") + " || " + Seats.Status() + " || " + Walks.Status();
   public static string RemoveLast() { if (SceneryStudio.Places.Count == 0) return "none"; var p = SceneryStudio.Places[SceneryStudio.Places.Count - 1]; Remove(p); return "removed " + p.kind; }
 }
 

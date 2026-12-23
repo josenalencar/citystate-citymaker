@@ -83,7 +83,7 @@ for k in range(8):
 lathe(m, 'copper', [(4.7, 0), (4.6, .12), (3.2, 1.0), (1.5, 1.7), (1.1, 2.0), (1.1, 2.5), (.5, 3.1), (0, 3.7)], 0, 0, 4.05, 24)
 for k in range(5): m.box('stone', (0, -4.35 - .3 * k, .9 - .18 * k - .09), (2.2, .34, .18 + 0))
 m.save('PC Bandstand')
-m = M(); m.box('stone', (0, 0, .2), (4.4, 4.4, .4)); m.box('stone', (0, 0, .6), (3.4, 3.4, .4)); m.box('granite', (0, 0, 1.7), (2.0, 2.0, 1.8)); m.box('granite', (0, 0, 2.7), (2.3, 2.3, .2)); lathe(m, 'sandst', [(1.13, 0), (.78, 10.2), (0, 11.5)], 0, 0, 2.8, 4); [m.box('gold_', (x, y, 1.75), (.9 if y else .04, .04 if y else .9, .9)) for x, y in ((0, 1.01), (0, -1.01), (1.01, 0), (-1.01, 0))]; m.save('PC Obelisk')
+# the obelisk is in monument.py
 m = M()   # glasshouse: palm house with a dome between two wings
 m.box('stone', (0, 0, .3), (19, 7.4, .6))
 def glazed(rad, cx, x0, x1, base):
