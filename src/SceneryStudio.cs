@@ -125,11 +125,14 @@ static class StudioMenu {
 class MenuSlot : MonoBehaviour {
   RectTransform me, first; Vector2 step; float next; string by; static readonly Vector3[] w = new Vector3[4];
   internal void Begin(RectTransform button, RectTransform after, Vector2 by) { me = button; first = after; step = by; me.anchoredPosition = after.anchoredPosition + by; Free(); }
-  void Update() { if (Time.unscaledTime < next) return; next = Time.unscaledTime + .25f; if (me == null) return; Free(); StudioBar.Fit(); }
+  Vector3 where; int still; Transform bar;
+  void Update() { if (Time.unscaledTime < next) return; next = Time.unscaledTime + .25f; if (me == null) return; still = (me.parent.position - where).sqrMagnitude < .01f ? still + 1 : 0; where = me.parent.position; Free(); StudioBar.Fit(); }
+  // a button that is not in our row only counts once the row lies still: while the menu slides open or is scrolled it passes over the main bar and over buttons that float on the screen
+  bool Elsewhere(Component s) { if (still < 3 || Scrolls || !me.parent.gameObject.activeInHierarchy) return false; if (bar == null) { var t = FindObjectOfType<Tutorial>(true); bar = t != null ? t.transform.Find("Bottom R") : null; } return bar == null || !s.transform.IsChildOf(bar) || me.IsChildOf(bar); }
   static Rect Box(RectTransform r) { r.GetWorldCorners(w); return Rect.MinMaxRect(Mathf.Min(w[0].x, w[2].x), Mathf.Min(w[0].y, w[2].y), Mathf.Max(w[0].x, w[2].x), Mathf.Max(w[0].y, w[2].y)); }
   // everything of a button's size that could lie in this row: its own children, and buttons a mod keeps elsewhere on the screen. Not the tiles of a gallery: those scrolled out of sight lie behind the row
   List<Rect> Taken() { var mine = Box(me); var l = new List<Rect>(); void Add(Component c) { if (c == null || !(c.transform is RectTransform r) || r == me || r.IsChildOf(me) || r.name == "Selector" || r.GetComponent<SelectorFrame>() != null || !r.gameObject.activeSelf) return; var b = Box(r); if (b.width > mine.width * .4f && b.width < mine.width * 1.8f && b.height > mine.height * .4f && b.height < mine.height * 1.8f) { l.Add(b); if (Hit(mine, new List<Rect> { b })) by = r.name; } }
-    foreach (Transform t in me.parent) Add(t); foreach (var s in me.parent.GetComponentsInChildren<Selectable>(true)) if (s.transform.parent != me.parent) Add(s); if (me.parent.gameObject.activeInHierarchy) foreach (var s in Selectable.allSelectablesArray) if (s is Button && !s.transform.IsChildOf(me.parent) && s.GetComponentInParent<ScrollRect>() == null) Add(s); return l; }
+    foreach (Transform t in me.parent) Add(t); foreach (var s in me.parent.GetComponentsInChildren<Selectable>(true)) if (s.transform.parent != me.parent) Add(s); if (me.parent.gameObject.activeInHierarchy) foreach (var s in Selectable.allSelectablesArray) if (s is Button && !s.transform.IsChildOf(me.parent) && s.GetComponentInParent<ScrollRect>() == null && Elsewhere(s)) Add(s); return l; }
   static bool Hit(Rect a, List<Rect> l) => l.Any(b => Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin) > a.width * .15f && Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin) > a.height * .15f);
   // Adaptive Menu Scrollbar scrolls a row that is too long, but only while all its buttons are in one line
   bool Scrolls => me.parent.GetComponent("AdaptiveMenuRow") != null;

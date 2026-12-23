@@ -32,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Building a place costs about a quarter of what it did, and the monthly cost is shown before you build.
 - Working places such as truck yards no longer raise the land value around them.
 - Removing the mod no longer stops a city from loading. Everything built with Citymaker disappears and the city goes on. If you install it again later, you start from scratch. **Open and save an older city once with 1.1 before you remove the mod.**
+- The Citymaker button no longer jumps to the right, sometimes out of sight, while the menu slides open or is scrolled.
 - A city still loads, with the right seats, after another mod with models is removed.
 
 ### Not tested
