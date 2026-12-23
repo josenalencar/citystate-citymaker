@@ -19,6 +19,9 @@ static class Seats {
     Of["PC Shelter"] = new[] { -3.8f, 0, 3.8f }.SelectMany(x => new[] { -1.8f, 1.8f }.SelectMany(y => new[] { -1, 1 }.SelectMany(s => new[] { -.5f, .5f }.Select(e => B(x + e, y + s * .74f, .56f, s > 0 ? 0 : 180))))).ToArray();
     Of["PC Golf club"] = Chairs(-7.8f, -4.3f, -1.4f, 1.5f, 4.4f).ToArray(); Of["PC Clubhouse"] = Chairs(-5.6f, -10, -7, -4).Concat(Chairs(-7.1f, 0, 4.4f)).Append(B(8.6f, -4.72f, .59f, 0)).Append(B(10, -4.72f, .59f, 0)).ToArray();
     Of["PC Pool"] = Enumerable.Range(0, 8).Select(k => B(-10.2f + k * 2.35f, -4.4f, .44f, 180)).ToArray(); Of["PC Columbarium"] = new[] { B(-.5f, -1.07f, .54f, 0), B(.5f, -1.07f, .54f, 0) };
+    Of["PC Pergola"] = new[] { -2.8f, 2.8f }.SelectMany(x => new[] { -.5f, .5f }.Select(e => B(x + e, 1, .49f, 0))).ToArray();
+    Of["PC Planter"] = Enumerable.Range(0, 8).Select(k => { float a = k * 45 * Mathf.Deg2Rad; return S(1.86f * Mathf.Sin(a), .49f - .37f, 1.86f * Mathf.Cos(a), k * 45); }).ToArray();
+    Of["PC Visitor centre"] = new[] { -7.2f, -4.4f, -1.6f }.SelectMany(x => new[] { -1, 1 }.SelectMany(s => new[] { -.45f, .45f }.Select(e => B(x + e, -4.4f + s * .68f, .475f, s > 0 ? 0 : 180)))).ToArray();
     Of["PC Beach house"] = new[] { -3.7f, -2.7f, -.5f, .5f }.Select(x => B(x, -3, .78f, 0)).ToArray(); }
   static Seat[] Tiers((float top, float z)[] rows, float[] xs, float low) => rows.SelectMany((r, k) => xs.Where((_, i) => (i + k) % 2 == 0).Select(x => S(x, r.top - low, r.z, 0))).ToArray();
   internal static bool Ours(GameObject g) => g != null && g.name.StartsWith("PC ");

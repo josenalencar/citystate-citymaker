@@ -198,9 +198,9 @@ roofT = [m.box('gsheet', (0, sy * d / 4 * 1.02, 5.35), (w + 1, d / 2 + .7, .1), 
 
 def words(m, text, c, x, y, z, size, side=-1):   # raised lettering facing -Y (side -1) or +Y
     cu = bpy.data.curves.new('w', 'FONT'); cu.body = text; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = .05; cu.resolution_u = 2; cu.offset = .012 * size; ob = bpy.data.objects.new('w', cu); bpy.context.scene.collection.objects.link(ob); bpy.context.view_layer.update()
-    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); n0 = len(m.bm.faces); v0 = len(m.bm.verts); m.bm.from_mesh(me); m.bm.verts.ensure_lookup_table(); m.bm.faces.ensure_lookup_table()
-    bmesh.ops.transform(m.bm, matrix=Matrix.Translation((x, y, z)) @ (Matrix.Rotation(math.pi, 4, 'Z') if side > 0 else Matrix()) @ Matrix.Rotation(math.pi / 2, 4, 'X'), verts=m.bm.verts[v0:]); i = m.mi(c)
-    for f in m.bm.faces[n0:]: f.material_index = i
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); oldv, oldf = set(m.bm.verts), set(m.bm.faces); m.bm.from_mesh(me); m.bm.verts.ensure_lookup_table(); m.bm.faces.ensure_lookup_table()
+    bmesh.ops.transform(m.bm, matrix=Matrix.Translation((x, y, z)) @ (Matrix.Rotation(math.pi, 4, 'Z') if side > 0 else Matrix()) @ Matrix.Rotation(math.pi / 2, 4, 'X'), verts=[v for v in m.bm.verts if v not in oldv]); i = m.mi(c)   # freed slots are reused: new points are not always the last ones
+    for f in [f for f in m.bm.faces if f not in oldf]: f.material_index = i
     bpy.data.objects.remove(ob)
 # ---- retail park: big-box units that stand side by side, front -Y; shopfront glass, fascia with a coloured sign, canopy, roof plant
 def unit(name, w, d, h, sign, text, seed):
