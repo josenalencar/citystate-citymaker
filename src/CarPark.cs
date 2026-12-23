@@ -62,6 +62,7 @@ static class Drivers {
 
   internal static void Clear() { Parks.Clear(); stays.Clear(); sendHome.Clear(); fresh.Clear(); }
   internal static void Add(Place p) { if (p.bays.Count == 0) return; var c = new CarPark(p); Parks.Add(c); fresh.Add(c); c.Open(); }
+  internal static void Again(int lot) { foreach (var c in Parks) if (c.place.lot == lot) fresh.Add(c); }
   internal static void Remove(Place p) { var c = Parks.FirstOrDefault(x => x.place == p); if (c == null) return; Parks.Remove(c); fresh.Remove(c); foreach (var k in stays.Where(s => s.Value.park == c).Select(s => s.Key).ToList()) { stays.Remove(k); sendHome.Add(k); } }
   internal static string Status() => Parks.Count == 0 ? "no car parks" : string.Join("; ", Parks.Select(c => $"{c.holder.Length} bays, road {(c.Open() ? c.road : -1)}, {c.Taken} held: " + string.Join(" ", stays.Values.Where(s => s.park == c).GroupBy(s => s.leg).Select(g => g.Key + " " + g.Count())))) + $"; arrived {arrived}, left {left}";
 
@@ -99,7 +100,7 @@ static class Drivers {
   // ---- arriving
   internal static bool Arrive(ref TrafficAgent ta, bool spawned) {
     var s = Of(in ta); if (s == null) return true; if (spawned || !s.Toward(in ta) || s.leg != Stay.Leg.Coming) { Drop(ta.allAgentsIndex); return true; }
-    ta.goingToWork = !ta.goingToWork; ta.waitUntilTick = TrafficManager.gameTick + (ta.activity != Activity.None ? Activities._.StayTicks(ta.activity, false) : UnityEngine.Random.Range(TrafficManager.framesParked / 2, TrafficManager.framesParked));
+    ta.goingToWork = !ta.goingToWork; ta.waitUntilTick = TrafficManager.gameTick + (ta.activity != Activity.None ? Activities._.StayTicks(ta.activity, false) : s.house ? UnityEngine.Random.Range(TrafficManager.framesParked / 12, TrafficManager.framesParked / 5) /* loading: one to two and a half minutes */ : UnityEngine.Random.Range(TrafficManager.framesParked / 2, TrafficManager.framesParked));
     ta.state = AgentState.Local; ta.parkingStep = 0; ta.streetParkingRoad = -1; ta.slotIndex = -1; ta.offset = ta.nextOffset = 0; s.leg = Stay.Leg.In; s.step = 0; s.routed = false; s.way = s.park.Route(s.bay, false); Step(ref ta, s); arrived++; return false; }
   internal static bool Inside(ref TrafficAgent ta) { var s = Of(in ta); if (s == null || s.leg != Stay.Leg.In) return true; if (s.step + 1 >= s.way.Count) { Settle(ref ta, s); return false; } if (Held(ref ta, s)) return false; s.step++; Step(ref ta, s); return false; }
   static void Settle(ref TrafficAgent ta, Stay s) { var b = s.park.place.bays[s.bay]; var nose = Quaternion.Euler(0, b.w + (s.park.lorries ? 0 : 180), 0) * Vector3.forward; var at = new Vector3(b.x, b.y, b.z); s.leg = Stay.Leg.Parked; s.routed = false; s.tries = 0; ta.state = AgentState.Parked; ta.pathIndex = 0; ta.reversing = false; ta.speed = 0; ta.isVisible = true; ta.streetParkingRoad = -1; ta.slotIndex = -1; ta.p3 = at; ta.p2 = at - nose; ta.lanePosition = at; ta.rotation = Quaternion.LookRotation(nose, Vector3.up); }
