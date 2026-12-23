@@ -178,7 +178,7 @@ public partial class Planner {
     foreach (var r in o.rooms.Where(r => r.kind != "meadow").ToList()) if (!o.props.Any(p => V.Dist(p.p, r.c) < r.r)) o.paths.RemoveAll(q => q.kind == "side" && q.pts.Any(p => V.Dist(p, r.c) < r.r)); // nothing fitted: no path to nowhere
   }
   static bool Fit(string n, float r) => MathF.Max(Size[n].w, Size[n].d) / 2 < r;
-  static V Dir(float deg) { float a = deg * MathF.PI / 180; return new V(MathF.Sin(a), MathF.Cos(a)); }
+  public static V Dir(float deg) { float a = deg * MathF.PI / 180; return new V(MathF.Sin(a), MathF.Cos(a)); }
   // how leafy a spot will be; furniture is placed before trees, so both read this same field and agree
   float Leaf(V p) { float e = EdgeAt(p); if (e < 0) return 0; float v = .62f * Noise(p, 19, 5) + .25f * Noise(p, 7, 6) + .34f * (1 - Smooth(2, 15, e)) + LeafMore; if (meadow != null) { float d = V.Dist(p, meadow.c); v = d < meadow.r ? 0 : v + .22f * (1 - Smooth(0, 6, d - meadow.r)); } foreach (var r in o.rooms) if (r != meadow) { float d = V.Dist(p, r.c) - r.r; v = d < .8f ? 0 : v + .15f * (1 - Smooth(.8f, 5, d)); } return v; }
 
