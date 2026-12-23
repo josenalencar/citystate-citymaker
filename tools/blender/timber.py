@@ -1,0 +1,42 @@
+# timber.py -- what a sawmill has besides log piles: long closed sheds, a sorting line on legs with its row of bins, wrapped packs of sawn timber.
+# Front -Y, pivot at base centre. Nothing copied from a photograph; only the arrangement follows real mills.
+import os
+_d = os.path.dirname(os.path.abspath(__file__)); _src = open(os.path.join(_d, 'retail.py')).read(); exec(_src[:_src.index('# ---- small shops')])
+def packs(m, x, y, z, w, d, h, r, wrap=False):
+    n = int(h / .17)
+    if wrap: m.box('white2', (x, y, z + h / 2 + .03), (w, d, h)); m.box('white', (x, y, z + h + .04), (w + .02, d + .02, .03)); [m.box('steel', (x, y + q * d, z + h / 2 + .03), (w + .03, .04, h + .03)) for q in (-.3, 0, .3)]; [m.box('lum', (x, y + s * (d / 2 + .005), z + .09 + k * .17), (w * .94, .02, .12)) for s in (-1, 1) for k in range(n)]; return
+    for k in range(n): m.box('lum', (x, y, z + .09 + k * .17), (w * r.uniform(.98, 1), d, .13))
+    [m.box('dark', (x, y + q * d, z + h / 2), (w + .03, .05, h)) for q in (-.22, .22)]
+def mill(name, w, d, wall, seed, open_end):
+    r = random.Random(seed); m = M(); h = 6.2; rise = d * .16; a = math.atan2(rise, d / 2); L = math.hypot(d / 2, rise) + .9
+    m.box('ashlar', (0, 0, .45), (w + .1, d + .1, .9)); cut = 7 if open_end else 0
+    m.box(wall, (cut / 2, 0, h / 2), (w - cut, d, h))                                          # closed part
+    for s in (-1, 1):                                                                         # gable ends, stepped finely enough to read as a slope under the roof
+        x = s * (w / 2 - .06) if not (s < 0 and cut) else -w / 2 + cut + .06; f = m.bm.faces.new([m.bm.verts.new(v) for v in ((x, -d / 2, h), (x, d / 2, h), (x, 0, h + rise))]); f.material_index = m.mi(wall)
+        g = m.bm.faces.new([m.bm.verts.new(v) for v in ((x - s * .1, -d / 2, h), (x - s * .1, 0, h + rise), (x - s * .1, d / 2, h))]); g.material_index = m.mi(wall)
+    for s in (-1, 1):
+        m.box('gsheet', (0, s * (d / 4 + .2), h + rise / 2 + .02), (w + 1.2, L, .14), 0, R(-s * math.degrees(a)))
+        for k in range(int(w / 6)): x = -w / 2 + 4 + k * 6; m.box('pane', (x, s * d * .27, h + rise * .46 + .13), (1.1, d * .26, .05), 0, R(-s * math.degrees(a)))   # rooflights
+        m.cyl('steel', (0, s * (d / 2 + .62), h - .12), .11, w + 1.2, 'X', 12); [m.cyl('steel', (x, s * (d / 2 + .14), h / 2), .07, h - .1, 'Z', 10) for x in (-w / 2 + cut + .5, w / 2 - .5)]
+    m.box('gsheet', (0, 0, h + rise + .14), (w + 1.2, .7, .16)); [(m.cyl('steel', (x, 0, h + rise + .55), .42, .8, 'Z', 18), m.cyl('steel', (x, 0, h + rise + 1.02), .62, .16, 'Z', 18)) for x in [-w * .32, 0, w * .32]]   # turning vents
+    n = max(2, int((w - cut) / 8))
+    for k in range(n):
+        x = -w / 2 + cut + (k + .5) * (w - cut) / n
+        if k % 2 == 0: m.box('char', (x, -d / 2 - .03, 2.35), (4.3, .1, 4.7)); m.box('white2', (x, -d / 2 - .08, 2.2), (3.9, .08, 4.4)); [m.box('steel', (x, -d / 2 - .14, .5 + q * .62), (3.9, .03, .05)) for q in range(7)]; [m.box('sun', (x + t * 2.45, -d / 2 - .4, .55), (.2, .2, 1.1)) for t in (-1, 1)]
+        else: m.box('white2', (x - 2, -d / 2 - .06, 1.1), (1.05, .1, 2.2)); m.box('char', (x - 2, -d / 2 - .5, 2.5), (1.6, 1.0, .08)); m.box('pane', (x + 1, -d / 2 - .05, 1.9), (2.6, .08, 1.1)); m.box('steel', (x + 1, -d / 2 - .08, 1.3), (2.8, .12, .08))
+        m.box('pane', (x, d / 2 + .05, 4.2), (4.6, .08, .9)); m.box('steel', (x, d / 2 + .08, 3.72), (4.8, .1, .07))
+    if cut:                                                                                     # logs go in at the open end on a chain deck
+        [m.box('steel', (x, s * (d / 2 - .15), h / 2), (.28, .28, h)) for x in (-w / 2 + .2, -w / 2 + cut / 2) for s in (-1, 1)]; m.box('steel', (-w / 2 + .2, 0, h - .2), (.25, d, .4)); m.box('steel', (-w / 2 + cut / 2, -1, 1.0), (cut + 1.5, 2.6, .22)); [m.box('dark', (-w / 2 + .3 + k * 1.5, -1, .5), (.14, 2.4, .9)) for k in range(5)]; [m.cyl('bark', (-w / 2 + 2.6, -1 + (q - 1.5) * .6, 1.4), .28, 5.2, 'X', 18) for q in range(4)]; [m.cyl('cutend', (-w / 2 + 2.6 - 2.61, -1 + (q - 1.5) * .6, 1.4), .25, .02, 'X', 18) for q in range(4)]
+        m.box('dark', (-w / 2 + cut - .02, -1, 2.1), (.1, 3.4, 2.6))
+    m.box('sheet', (w * .18, d / 2 + 1.7, 2.1), (6, 3.2, 4.2)); m.box('gsheet', (w * .18, d / 2 + 1.8, 4.3), (6.6, 3.9, .12), 0, R(-8)); m.cyl('steel', (w * .36, d / 2 + 1.4, 4.4), .9, 6.6, 'Z', 24); m.cyl('steel', (w * .36, d / 2 + 1.4, 8.0), .5, .7, 'Z', 24); tube(m, 'steel', (w * .36, d / 2 + 1.4, 7.4), (w * .36, 1, h + rise * .9), .22, 14)   # dust house and cyclone
+    m.save(name)
+mill('PC Mill', 38, 16, 'seam', 91, True); mill('PC Mill 2', 26, 13, 'sheet', 92, False)
+# sorting line: boards run along a roofed deck on legs and drop into bins, packs wait beneath
+m = M(); r = random.Random(93); w = 26; m.box('crane', (0, 0, 3.6), (w, 2.6, .3)); [m.box('steel', (x, s * 1.2, 1.75), (.2, .2, 3.5)) for x in [-w / 2 + .3 + k * (w - .6) / 10 for k in range(11)] for s in (-1, 1)]; [m.box('crane', (0, s * 1.35, 3.95), (w, .1, .5)) for s in (-1, 1)]
+for k in range(40): m.box('lum', (-w / 2 + .5 + k * .64, r.uniform(-.1, .1), 3.8), (.2, 2.1, .06))
+[m.box('steel', (x, s * 1.3, 4.9), (.12, .12, 2.2)) for x in (-w / 2 + .3, -w / 4, 0, w / 4, w / 2 - .3) for s in (-1, 1)]; [m.box('gsheet', (0, s * .95, 6.15), (w + .8, 2.1, .1), 0, R(-s * 12)) for s in (-1, 1)]
+for k in range(10): x = -w / 2 + 1.6 + k * (w - .6) / 10; packs(m, x, 0, .1, 1.7, 3.4, .5 + .17 * int(r.uniform(0, 6)), r)
+m.box('white2', (w / 2 - 2, -2.6, 4.6), (3.2, 2.4, 2.4)); m.box('pane', (w / 2 - 2, -3.82, 4.9), (2.6, .06, 1.1)); m.box('char', (w / 2 - 2, -2.6, 5.86), (3.5, 2.7, .12)); [m.box('steel', (w / 2 - 2 + a, -3.5, 1.7), (.16, .16, 3.4)) for a in (-1.4, 1.4)]
+for k in range(12): m.box('steel', (w / 2 - 4.1 - k * .27, -2.7, 3.35 - k * .28), (.28, 1.0, .06))
+[tube(m, 'sun', (w / 2 - 3.9, -2.7 + s * .5, 4.4), (w / 2 - 7.3, -2.7 + s * .5, 1.0), .035, 8) for s in (-1, 1)]; m.save('PC Sorter')
+m = M(); r = random.Random(94); [packs(m, x, 0, z, 1.25, 4.2, 1.15, r, True) for x in (-1.4, 0, 1.4) for z in (.12, 1.42)]; [m.box('wood', (0, y, .06), (4.1, .12, .12)) for y in (-1.5, 1.5)]; m.save('PC Lumber white')
