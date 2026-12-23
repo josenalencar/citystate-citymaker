@@ -1,12 +1,17 @@
 // Shortcuts. They are registered with the game, so they show up under Settings > Input > Mods, can be changed there, and rest while the player types.
 // None is a key of the game itself: Q E R F W A S D Z X (camera), U B Space, 1-4, F1-F7 are taken.
-using System.Collections.Generic; using System.Linq; using ParkComposer; using UnityEngine;
+using System.Collections.Generic; using System.Linq; using HarmonyLib; using ParkComposer; using UnityEngine;
 
 static class Keys {
   public static SGModKey Entrance, Layout, Fence, Look, Less, More;
   public static void Register(SGCodeMod m) { SGModKey K(string id, string label, KeyCode k) => SGModAPI.RegisterKey(m, id, "Scenery: " + label, k); Entrance = K("entrance", "place entrances", KeyCode.G); Layout = K("layout", "new layout", KeyCode.N); Fence = K("fence", "fence on or off", KeyCode.H); Look = K("fence-look", "another fence", KeyCode.J); Less = K("brush-less", "smaller brush", KeyCode.LeftBracket); More = K("brush-more", "larger brush", KeyCode.RightBracket); }
+  static SGModKey[] All => new[] { Entrance, Layout, Fence, Look, Less, More };
+  internal static bool Taken(SGModKey k) => !All.Contains(k) && All.Any(o => o != null && o.key == k.key);
   public static string Name(SGModKey k) => k.key switch { KeyCode.LeftBracket => "[", KeyCode.RightBracket => "]", _ => k.key.ToString() };
 }
+
+// Other mods use the same keys for things of their own (G opens the City Hall of one). While this tool is open its keys are its own
+[HarmonyPatch(typeof(SGModKey), nameof(SGModKey.Down), MethodType.Getter)] static class KeysAreOurs { static void Postfix(SGModKey __instance, ref bool __result) { if (__result && SceneryStudio.Tool != null && SceneryStudio.Tool.enabled && Keys.Taken(__instance)) __result = false; } }
 
 public partial class StudioTool {
   // ---- every entrance on the preview can be taken with the mouse and moved along its road

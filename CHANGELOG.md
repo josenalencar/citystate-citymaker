@@ -2,6 +2,16 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-23
+
+### Fixed
+
+- Mods Panel no longer takes the buttons out of the drawing bar (Paint, Erase, Points, Fence, Clear).
+- Keys shared with other mods (G, N, [ and ] by default) only work for Citymaker while its tool is open. The other mods get them back when it closes.
+- The Citymaker button stays in its place in the menu instead of moving back and forth.
+- With a Better Bulldozer filter on, the bulldozer removes single pieces instead of the whole place.
+- With Adaptive Menu Scrollbar installed, the Citymaker button stays in the row that it scrolls.
+
 ## [1.0.1] - 2026-12-23
 
 ### Fixed
@@ -22,5 +32,6 @@ First release, made for Citystate Metropolis Early Access v1.2.
 - Farms, yards and retail parks that work as workplaces, and car parks that cars use.
 - One click with the bulldozer removes a whole place.
 
+[1.0.2]: https://github.com/josenalencar/citystate-citymaker/releases/tag/v1.0.2
 [1.0.1]: https://github.com/josenalencar/citystate-citymaker/releases/tag/v1.0.1
 [1.0.0]: https://github.com/josenalencar/citystate-citymaker/releases/tag/v1.0.0

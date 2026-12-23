@@ -3,7 +3,10 @@ using System.Collections.Generic; using System.Linq; using Dreamteck.Splines; us
 
 static class WholePlace {
   static readonly SGModDraw red = new SGModDraw(); static Place shown;
-  internal static bool Single => Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+  internal static bool Single => Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt) || Filtered;
+  // with one of Better Bulldozer's filters on (only props, only fences...) the player wants pieces, not places
+  static System.Reflection.FieldInfo filter; static bool looked;
+  static bool Filtered { get { if (!looked) { looked = true; filter = AccessTools.Field(AccessTools.TypeByName("DAVICC.AdvancedBulldozer.State"), "Mode"); } return filter != null && System.Convert.ToInt32(filter.GetValue(null)) != 0; } }
   // the place a prop, path, hedge or fence belongs to; roads and buildings never belong to one
   internal static Place Of(Object o) { var lot = o as LotUnit; if (lot != null) return Workplace.Own(lot) ? SceneryStudio.Places.FirstOrDefault(p => p.lot == lot.data.lotIndex) : null; if (o is GameObject g) { var k = Place.Key(g.transform.position); return SceneryStudio.Places.FirstOrDefault(p => p.props.Contains(k)); }
     if (o is SplineComputer { roadData: null } s) { foreach (var e in DataManager._.allFences) if (e.go == s.gameObject && e.data.bezierPoints != null && e.data.bezierPoints.Length > 0) { var k = Place.Key(e.data.bezierPoints[0].position); return SceneryStudio.Places.FirstOrDefault(p => p.fences.Contains(k)); } } return null; }

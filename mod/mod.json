@@ -3,7 +3,7 @@
  "title": "Citymaker",
  "description": "Draw an area, place its entrance and get a designed place: parks, squares, farms with animals, retail parks, car parks, marinas, riverside walks, beaches, sports grounds and stadiums, campsites, golf courses, cemeteries, solar and wind farms and yards. Farms, yards and retail parks are real workplaces.",
  "author": "José Alencar",
- "version": "1.0.1",
+ "version": "1.0.2",
  "workshopId": "3861279626",
  "visibility": "public",
  "dependencies": []

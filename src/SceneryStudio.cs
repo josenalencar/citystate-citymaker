@@ -107,7 +107,7 @@ static class StudioMenu {
     Category = UnityEngine.Object.Instantiate(leisure.gameObject, leisure.parent, false); Category.name = "Places"; Category.transform.SetSiblingIndex(leisure.GetSiblingIndex() + 1);
     var step = Find("Props") is RectTransform a && Find("Fences") is RectTransform b ? b.anchoredPosition - a.anchoredPosition : new Vector2(((RectTransform)leisure).rect.width, 0);
     foreach (var c in Category.GetComponents<MonoBehaviour>()) if (!(c is Image) && !(c is Button) && !(c is ToolTipTrigger)) UnityEngine.Object.Destroy(c);
-    Category.AddComponent<MenuSlot>().Begin((RectTransform)leisure, step);
+    SceneryStudio.Tool.gameObject.AddComponent<MenuSlot>().Begin((RectTransform)Category.transform, (RectTransform)leisure, step);
     try { var icon = SGModAPI.LoadSprite(IOPath.Combine(SceneryStudio.I.Folder, "icon.png")); if (icon != null) Category.GetComponent<Image>().sprite = icon; } catch { }
     var tt = Category.GetComponent<ToolTipTrigger>(); if (tt != null) { tt.tooltipID = -2; tt.detail = () => "Citymaker"; } var btn = Category.GetComponent<Button>(); btn.onClick = new Button.ButtonClickedEvent(); btn.onClick.AddListener(Open);
     Grid = UnityEngine.Object.Instantiate(paths, paths.transform.parent, false); Grid.name = "Places"; foreach (Transform c in Grid.transform) UnityEngine.Object.Destroy(c.gameObject); Grid.SetActive(false);
@@ -120,18 +120,21 @@ static class StudioMenu {
   static void Pick(int k, GameObject b) { var tm = ToolManager._; tm.propTool.enabled = false; tm.fenceTool.enabled = false; var sel = tm.proceduralButtonSelector; sel.transform.position = b.transform.position; sel.SetActive(true); SceneryStudio.Tool.Select(k); SFX._.PlayUI("click"); }
   internal static void Hide() { if (Grid != null) Grid.SetActive(false); if (SceneryStudio.Tool != null && SceneryStudio.Tool.enabled) SGModAPI.CloseTool(); }
 }
-// Other mods put their buttons in the same row, some of them only when the menu opens: whenever another button is on ours, ours moves to the next free place
+// Other mods put their buttons in the same row, some of them only when the menu opens: whenever another button is on ours, ours moves to the next free place.
+// It sits on the tool's object, not on the button: some mods make their button by copying the last one of the row, and would copy this too
 class MenuSlot : MonoBehaviour {
-  RectTransform me, first; Vector2 step; float next; static readonly Vector3[] w = new Vector3[4];
-  internal void Begin(RectTransform after, Vector2 by) { me = (RectTransform)transform; first = after; step = by; me.anchoredPosition = after.anchoredPosition + by; Free(); }
-  void Update() { if (Time.unscaledTime < next) return; next = Time.unscaledTime + .25f; Free(); StudioBar.Fit(); }
+  RectTransform me, first; Vector2 step; float next; string by; static readonly Vector3[] w = new Vector3[4];
+  internal void Begin(RectTransform button, RectTransform after, Vector2 by) { me = button; first = after; step = by; me.anchoredPosition = after.anchoredPosition + by; Free(); }
+  void Update() { if (Time.unscaledTime < next) return; next = Time.unscaledTime + .25f; if (me == null) return; Free(); StudioBar.Fit(); }
   static Rect Box(RectTransform r) { r.GetWorldCorners(w); return Rect.MinMaxRect(Mathf.Min(w[0].x, w[2].x), Mathf.Min(w[0].y, w[2].y), Mathf.Max(w[0].x, w[2].x), Mathf.Max(w[0].y, w[2].y)); }
   // everything of a button's size that could lie in this row: its own children, and buttons a mod keeps elsewhere on the screen. Not the tiles of a gallery: those scrolled out of sight lie behind the row
-  List<Rect> Taken() { var mine = Box(me); var l = new List<Rect>(); void Add(Component c) { if (c == null || !(c.transform is RectTransform r) || r == me || r.IsChildOf(me) || r.name == "Selector" || !r.gameObject.activeSelf) return; var b = Box(r); if (b.width > mine.width * .4f && b.width < mine.width * 1.8f && b.height > mine.height * .4f && b.height < mine.height * 1.8f) l.Add(b); }
+  List<Rect> Taken() { var mine = Box(me); var l = new List<Rect>(); void Add(Component c) { if (c == null || !(c.transform is RectTransform r) || r == me || r.IsChildOf(me) || r.name == "Selector" || r.GetComponent<SelectorFrame>() != null || !r.gameObject.activeSelf) return; var b = Box(r); if (b.width > mine.width * .4f && b.width < mine.width * 1.8f && b.height > mine.height * .4f && b.height < mine.height * 1.8f) { l.Add(b); if (Hit(mine, new List<Rect> { b })) by = r.name; } }
     foreach (Transform t in me.parent) Add(t); foreach (var s in me.parent.GetComponentsInChildren<Selectable>(true)) if (s.transform.parent != me.parent) Add(s); if (me.parent.gameObject.activeInHierarchy) foreach (var s in Selectable.allSelectablesArray) if (s is Button && !s.transform.IsChildOf(me.parent) && s.GetComponentInParent<ScrollRect>() == null) Add(s); return l; }
   static bool Hit(Rect a, List<Rect> l) => l.Any(b => Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin) > a.width * .15f && Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin) > a.height * .15f);
-  void Free() { var taken = Taken(); if (!Hit(Box(me), taken)) return; var was = me.anchoredPosition; var panel = Box((RectTransform)me.parent.parent); var up = new Vector2(0, Mathf.Abs(step.x));
-    for (int row = 0; row < 2; row++) for (int k = 1; k < 24; k++) { int i = row == 0 ? k : 24 - k; me.anchoredPosition = first.anchoredPosition + step * i + up * row; var b = Box(me); if (b.xMax > panel.xMax || Hit(b, taken)) continue; me.SetAsLastSibling(); SceneryStudio.I.Log($"menu: place taken by another mod, button moved to place {i}" + (row > 0 ? ", row " + (row + 1) : "")); return; }
+  // Adaptive Menu Scrollbar scrolls a row that is too long, but only while all its buttons are in one line
+  bool Scrolls => me.parent.GetComponent("AdaptiveMenuRow") != null;
+  void Free() { var taken = Taken(); bool scrolls = Scrolls; if (!Hit(Box(me), taken) && !(scrolls && Mathf.Abs(me.anchoredPosition.y - first.anchoredPosition.y) > 1)) return; var was = me.anchoredPosition; var panel = Box((RectTransform)me.parent.parent); var up = new Vector2(0, Mathf.Abs(step.x));
+    for (int row = 0; row < (scrolls ? 1 : 2); row++) for (int k = 1; k < 24; k++) { int i = row == 0 ? k : 24 - k; me.anchoredPosition = first.anchoredPosition + step * i + up * row; var b = Box(me); if (!scrolls && b.xMax > panel.xMax || Hit(b, taken)) continue; me.SetAsLastSibling(); SceneryStudio.I.Log($"menu: place taken by {by}, button moved to place {i}" + (row > 0 ? ", row " + (row + 1) : "")); return; }
     me.anchoredPosition = was; me.SetAsLastSibling(); } // nowhere left: at least on top
 }
 [HarmonyPatch(typeof(ToolManager), nameof(ToolManager.SwitchTool))] static class SwitchToolHide { static void Postfix() { if (!StudioMenu.opening) StudioMenu.Hide(); } }
