@@ -8,6 +8,8 @@ static class Seats {
   static readonly Dictionary<string, Seat[]> Of = new Dictionary<string, Seat[]> {
     ["PC Bench"] = new[] { S(-.5f, .11f, .02f, 0), S(.5f, .11f, .02f, 0) },
     ["PC Beach set"] = new[] { S(-1.02f, .03f, .05f, -90), S(1.02f, .03f, .05f, 90) },
+    ["PC Campfire"] = Enumerable.Range(0, 4).SelectMany(k => new[] { -.38f, .38f }.Select(t => { float a = k * Mathf.PI / 2; return S(1.75f * Mathf.Sin(a) + t * Mathf.Cos(a), .03f, 1.75f * Mathf.Cos(a) - t * Mathf.Sin(a), k * 90 + 180); })).ToArray(),
+    ["PC Stand"] = Tiers(Enumerable.Range(0, 4).Select(k => (.645f + .38f * k, 1.1f - .7f * k)).ToArray(), new[] { -3.4f, -2.2f, -1f, .3f, 1.5f, 2.9f }, .37f),
     ["PC Seat steps"] = Tiers(new[] { (.5f, 2.72f), (1f, 1.57f), (1.5f, .42f) }, new[] { -2.9f, -1.7f, -.5f, .8f, 2f, 3f }, .37f),
     ["PC Grandstand"] = Tiers(Enumerable.Range(0, 9).Select(k => (1.16f + .46f * k, 3.5f - .85f * k)).ToArray(), new[] { -10.4f, -8, -5.6f, -2.6f, -.8f, 1.6f, 2.8f, 5.8f, 8.2f, 10.6f }, .37f) };
   static Seat[] Tiers((float top, float z)[] rows, float[] xs, float low) => rows.SelectMany((r, k) => xs.Where((_, i) => (i + k) % 2 == 0).Select(x => S(x, r.top - low, r.z, 0))).ToArray();
@@ -26,8 +28,8 @@ static class Outings {
   internal static bool Door(Place q, Vector3 seat, out Vector3 door) { door = q.gate; return door.sqrMagnitude > 1 && (door - seat).sqrMagnitude < Straight * Straight; }
   static bool Near(Activities a, Vector3 p) { var arg = new object[] { p, null, 0f }; road.Invoke(a, arg); return !ReferenceEquals(arg[1], null); }
   static bool Reached(Activities a, Place q) { int now = TrafficManager.gameTick; if (reach.TryGetValue(q, out var r) && now >= r.tick && now - r.tick < Again) return r.ok; if (reach.Count > 400) reach.Clear(); Vector3 g = q.gate; bool ok = g.sqrMagnitude > 1 && Near(a, g); reach[q] = (now, ok); return ok; }
-  internal static int Pick(Activities a, Vector3 home, float walk, int nearest) { if (SceneryStudio.Places.Count == 0 || UnityEngine.Random.value > Ours) return nearest; int seen = 0, got = nearest; float w2 = walk * walk;
-    for (int i = 0; i < a.places.Count; i++) { var p = a.places[i]; if (p == null || p.path != null || p.lot >= 0 || p.visitors >= p.capacity) continue; float x = p.position.x - home.x, z = p.position.z - home.z; if (x * x + z * z > w2) continue; var q = Of(p); if (q == null || !(Reached(a, q) && Door(q, p.position, out _)) && !Near(a, p.position)) continue; if (UnityEngine.Random.Range(0, ++seen) == 0) got = i; }
+  internal static int Pick(Activities a, Vector3 home, float walk, int nearest) { if (SceneryStudio.Places.Count == 0 || UnityEngine.Random.value > Ours) return nearest; float seen = 0; int got = nearest; float w2 = walk * walk; // near ones first: a seat across the street is far more likely than one ten minutes away
+    for (int i = 0; i < a.places.Count; i++) { var p = a.places[i]; if (p == null || p.path != null || p.lot >= 0 || p.visitors >= p.capacity) continue; float x = p.position.x - home.x, z = p.position.z - home.z; if (x * x + z * z > w2) continue; var q = Of(p); if (q == null || !(Reached(a, q) && Door(q, p.position, out _)) && !Near(a, p.position)) continue; float like = 1 / (1 + (x * x + z * z) / (110f * 110)); seen += like; if (UnityEngine.Random.value * seen <= like) got = i; }
     return got; }
   internal static int Free(Activities a, int taken) { var q = Of(a.places[taken]); if (q == null) return -1; var at = a.places[taken].position; int best = -1; float d = 60 * 60; for (int i = 0; i < a.places.Count; i++) { var p = a.places[i]; if (p == null || p.path != null || p.lot >= 0 || p.visitors >= p.capacity) continue; float e = (p.position - at).sqrMagnitude; if (e < d && q.Inside(p.position)) { d = e; best = i; } } return best; }
   internal static bool Stale(in ActivityRoutes r) => r.searched && TrafficManager.gameTick - r.tick > Again;
