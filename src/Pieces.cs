@@ -56,8 +56,9 @@ public partial class StudioTool {
   readonly List<GameObject> pads = new List<GameObject>(); readonly List<(Place, List<(byte, Vector3)>, Action)> planting = new List<(Place, List<(byte, Vector3)>, Action)>();
 
   // a levelled place must meet its road, and must not lie below the river or the sea next to it
+  float Sill => K.style is Style.Farm or Style.Solar or Style.Parking or Style.Retail or Style.Depot or Style.Camp or Style.Golf ? .3f : .6f;   // the step between street and place at the entrance: hardly any where wheels go in
   void Seat() {
-    if (!K.level) return; if (plan.steps != null) plane = plan.level; if (!noRoad && plan.gates.Count > 0) { var g = new Vector3(plan.gates[0].x, 0, plan.gates[0].z); float h = H(g); h -= Slope(plan.gates[0]); plane = Mathf.Clamp(plane, h - .8f, h + .8f); }
+    if (!K.level) return; if (plan.steps != null) plane = plan.level; if (!noRoad && plan.gates.Count > 0) { var g = new Vector3(plan.gates[0].x, 0, plan.gates[0].z); float h = H(g); h -= Slope(plan.gates[0]); plane = Mathf.Clamp(plane, h - Sill, h + Sill); }
     var pl = Ring(ring); for (int i = 0; i < ring.Count; i++) { Vector3 a = ring[i], b = ring[(i + 1) % ring.Count]; float l = Flat(b - a); var o = Vector3.Cross(Vector3.up, (b - a).normalized); if (pl.Inside((a + b) / 2 + o)) o = -o; for (float t = 0; t < l; t += 6) foreach (float d in new[] { 3f, 9f, 16f }) if (Surface(Vector3.Lerp(a, b, t / l) + o * d, out float s)) { var e = Vector3.Lerp(a, b, t / l); plane = Mathf.Max(plane, s + .6f - Slope(new V(e.x, e.z))); } } }
 
   // 0 no road here, 1 a street one can walk or turn in from, 2 a motorway
