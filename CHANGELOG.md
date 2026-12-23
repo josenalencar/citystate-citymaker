@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Flat places on uneven ground get retaining walls inside the plot, with a railing on top.
 - Retail parks grow with the ground: from one row of shops to large stores with wings, restaurants and a service yard behind.
 - Truck and container yards with warehouses, docks, a roofed gate and fuel pumps. Lorries drive in and out.
+- Large campsites have motorhomes at a slant in rows along lanes, with tents on the last one.
 - People use the benches, steps and stands of the places you draw.
 - Puddles, oil, tyre marks, rust and stains.
 - While drawing: the length of each side, the angle of each corner and the size of the area. Corners catch on the edge of a road (hold Alt to stop that).
