@@ -57,8 +57,8 @@ public partial class StudioTool {
 
   // a levelled place must meet its road, and must not lie below the river or the sea next to it
   void Seat() {
-    if (!K.level) return; if (plan.steps != null) plane = plan.level; if (!noRoad && plan.gates.Count > 0) { var g = new Vector3(plan.gates[0].x, 0, plan.gates[0].z); float h = H(g); plane = Mathf.Clamp(plane, h - .8f, h + .8f); }
-    var pl = Ring(ring); for (int i = 0; i < ring.Count; i++) { Vector3 a = ring[i], b = ring[(i + 1) % ring.Count]; float l = Flat(b - a); var o = Vector3.Cross(Vector3.up, (b - a).normalized); if (pl.Inside((a + b) / 2 + o)) o = -o; for (float t = 0; t < l; t += 6) foreach (float d in new[] { 3f, 9f, 16f }) if (Surface(Vector3.Lerp(a, b, t / l) + o * d, out float s)) plane = Mathf.Max(plane, s + .6f); } }
+    if (!K.level) return; if (plan.steps != null) plane = plan.level; if (!noRoad && plan.gates.Count > 0) { var g = new Vector3(plan.gates[0].x, 0, plan.gates[0].z); float h = H(g); h -= Slope(plan.gates[0]); plane = Mathf.Clamp(plane, h - .8f, h + .8f); }
+    var pl = Ring(ring); for (int i = 0; i < ring.Count; i++) { Vector3 a = ring[i], b = ring[(i + 1) % ring.Count]; float l = Flat(b - a); var o = Vector3.Cross(Vector3.up, (b - a).normalized); if (pl.Inside((a + b) / 2 + o)) o = -o; for (float t = 0; t < l; t += 6) foreach (float d in new[] { 3f, 9f, 16f }) if (Surface(Vector3.Lerp(a, b, t / l) + o * d, out float s)) { var e = Vector3.Lerp(a, b, t / l); plane = Mathf.Max(plane, s + .6f - Slope(new V(e.x, e.z))); } } }
 
   // 0 no road here, 1 a street one can walk or turn in from, 2 a motorway
   bool motorway; static int RoadAt(Vector3 q) { if (!Physics.CheckSphere(q, 1, Raycaster._.roadsSidewalks)) return 0; var r = Raycaster._.RaycastRoads(8, q); return r != null && r.roadData != null && r.roadData.RoadMesh().sidewalkType == SidewalkType.Highspeed ? 2 : 1; }
