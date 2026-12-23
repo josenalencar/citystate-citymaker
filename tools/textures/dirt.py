@@ -32,5 +32,11 @@ for c, (n, al) in enumerate(((46, .60), (26, .5))):   # rust running down from t
     s_ = streaks(n, .25, .98); e = sm(.09, 0, (yy + 1) / 2 + .02 * noise(8)) * .55; m = np.clip(.5 + .3 * noise(22), 0, 1)[..., None]; put(3, c, (np.array([.33, .15, .06]) * m + np.array([.20, .11, .065]) * (1 - m)).astype(np.float32), np.maximum(s_, e) * g * al)
 h = (1 - yy) / 2; put(3, 2, (.17, .145, .115), .62 * np.clip(sm(.85, 0, h + .13 * fbm(24)) , 0, 1) ** 1.6 * g)   # splash dirt at the foot of a wall
 f = fbm(52); put(3, 3, (.16, .125, .095), (.34 * sm(.1, 1.3, f) + .22 * sm(.05, .0, abs(f - .25)) ) * g * sm(1, .75, np.maximum(abs(xx), abs(yy))))   # where water stands and dries on a roof
+# the puddles again, last, so the other stains keep their shapes: shallow water with a smooth outline that pales with the sky in the middle, on a wide damp patch without an edge
+rs = np.random.RandomState(23)
+for c in range(4):
+    ax, ay = ((.95, 1.75), (1.15, 1.45), (1.0, 2.0), (1.3, 1.3))[c]; tw = .35 * (c - 1.5); u, v = xx * np.cos(tw) + yy * np.sin(tw), yy * np.cos(tw) - xx * np.sin(tw)
+    f = .64 - np.sqrt((u * ax) ** 2 + (v * ay) ** 2) + .12 * noise(70) + .06 * noise(34) + .014 * noise(12); water = sm(.0, .05, f); damp = sm(-.22, .04, f + .03 * noise(16)); mid = sm(.05, .5, f)[..., None]
+    col = np.array([.018, .021, .024]) * (1 - water[..., None]) + (np.array([.020, .026, .032]) * (1 - mid) + np.array([.044, .056, .067]) * mid) * water[..., None]; put(0, c, col.astype(np.float32), np.maximum(.38 * damp, .74 * water))
 # colours in the file are display values
 A[..., :3] = np.where(A[..., :3] <= .0031308, A[..., :3] * 12.92, 1.055 * A[..., :3] ** (1 / 2.4) - .055); Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(sys.argv[1], optimize=True)
