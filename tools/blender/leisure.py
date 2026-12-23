@@ -2,6 +2,7 @@
 # Front -Y, pivot at base centre.
 import os
 _d = os.path.dirname(os.path.abspath(__file__)); _src = open(os.path.join(_d, 'retail.py')).read(); exec(_src[:_src.index('# ---- small shops')])
+M.split = True   # no texture is stretched over a face larger than itself
 _p = open(os.path.join(_d, 'places2.py')).read(); _i = _p.index('def window('); exec(_p[_i:_p.index('m = M(); w, d, h = 7.4', _i)])
 def blob(m, c, x, y, rx, ry, z0, z1, seed=0, n=48, amp=.08):   # flat island with a soft outline
     r = random.Random(seed); ph = [r.uniform(0, 6.28) for _ in range(3)]; pts = [(x + rx * (1 + amp * sum(math.sin((k + 2) * t + ph[k]) for k in range(3)) / 1.5) * math.cos(t), y + ry * (1 + amp * sum(math.sin((k + 2) * t + ph[k]) for k in range(3)) / 1.5) * math.sin(t)) for t in [6.2832 * i / n for i in range(n)]]
@@ -63,7 +64,7 @@ m = M(); r = random.Random(101); w, d = 24, 15; pw, pd = 13, 6.6; px, py = -2.6,
 m.box('white', (px, py, .02), (pw + .9, pd + .9, .26)); m.box('water', (px, py, .04), (pw, pd, .26)); [m.box('signblue', (px, py + k * 1.6, .176), (pw - 1.2, .16, .012)) for k in (-1, 0, 1)]; m.cyl('white', (8.2, 3.6, .02), 2.75, .26, 'Z', 48); m.cyl('water', (8.2, 3.6, .04), 2.4, .26, 'Z', 48); m.cyl('signred', (8.2, 3.6, 1.3), .07, 2.3, 'Z', 12); m.cyl('signred', (8.2, 3.6, 2.4), .9, .12, 'Z', 28); m.cyl('white', (8.2, 3.6, 2.5), .5, .1, 'Z', 24)
 for s in (-1, 1): X = px + s * (pw / 2 - .1); [tube(m, 'steel', (X + s * .5, py + e, .1), (X + s * .45, py + e, .95), .03, 8) or tube(m, 'steel', (X + s * .45, py + e, .95), (X - s * .35, py + e, .8), .03, 8) or tube(m, 'steel', (X - s * .35, py + e, .8), (X - s * .4, py + e, .1), .03, 8) for e in (-.3, .3)]
 slide(m, 'signblue', (px + pw / 2 + 1.4, py - 1.2, 1.9), (px + pw / 2 - 1.2, py - 1.2, .3), .6); [m.box('steel', (px + pw / 2 + 1.5 + e, py - 1.2 + g, .95), (.06, .06, 1.9)) for e in (0, .6) for g in (-.3, .3)]; [m.box('steel', (px + pw / 2 + 2.2 + .12 * (5 - k), py - 1.2, .3 + k * .3), (.2, .6, .05)) for k in range(6)]
-for k in range(8): x = -10.2 + k * 2.35; r.random() < .92 and lounger(m, x, -4.4, 180 + r.uniform(-6, 6), 'white', 'signblue' if k % 3 else 'cream'); k % 2 == 0 and umbrella(m, x + 1.15, -4.2, 'sun' if k % 4 else 'signred', 1.25, 2.4)
+for k in range(8): x = -10.2 + k * 2.35; r.random(); lounger(m, x, -4.4, math.pi + r.uniform(-.1, .1), 'white', 'signblue' if k % 3 else 'cream'); k % 2 == 0 and umbrella(m, x + 1.15, -4.2, 'sun' if k % 4 else 'signred', 1.25, 2.4)
 for s, L_, ax in ((-1, w, 'x'), (1, w, 'x'), (-1, d, 'y'), (1, d, 'y')):
     n = int(L_ / 1.9)
     for k in range(n + 1):

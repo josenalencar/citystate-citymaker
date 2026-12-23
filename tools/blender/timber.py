@@ -2,6 +2,7 @@
 # Front -Y, pivot at base centre. Nothing copied from a photograph; only the arrangement follows real mills.
 import os
 _d = os.path.dirname(os.path.abspath(__file__)); _src = open(os.path.join(_d, 'retail.py')).read(); exec(_src[:_src.index('# ---- small shops')])
+M.split = True   # no texture is stretched over a face larger than itself
 def packs(m, x, y, z, w, d, h, r, wrap=False):
     n = int(h / .17)
     if wrap: m.box('white', (x, y, z + h / 2 + .03), (w, d, h)); m.box('white', (x, y, z + h + .04), (w + .02, d + .02, .03)); [m.box('steel', (x, y + q * d, z + h / 2 + .03), (w + .03, .04, h + .03)) for q in (-.3, 0, .3)]; [m.box('lum', (x, y + s * (d / 2 + .005), z + .09 + k * .17), (w * .94, .02, .12)) for s in (-1, 1) for k in range(n)]; return
@@ -28,7 +29,7 @@ def mill(name, w, d, wall, seed, open_end):
     if cut:                                                                                     # logs go in at the open end on a chain deck
         [m.box('steel', (x, s * (d / 2 - .15), h / 2), (.28, .28, h)) for x in (-w / 2 + .2, -w / 2 + cut / 2) for s in (-1, 1)]; m.box('steel', (-w / 2 + .2, 0, h - .2), (.25, d, .4)); m.box('steel', (-w / 2 + cut / 2, -1, 1.0), (cut + 1.5, 2.6, .22)); [m.box('dark', (-w / 2 + .3 + k * 1.5, -1, .5), (.14, 2.4, .9)) for k in range(5)]; [m.cyl('bark', (-w / 2 + 2.6, -1 + (q - 1.5) * .6, 1.4), .28, 5.2, 'X', 18) for q in range(4)]; [m.cyl('cutend', (-w / 2 + 2.6 - 2.61, -1 + (q - 1.5) * .6, 1.4), .25, .02, 'X', 18) for q in range(4)]
         m.box('dark', (-w / 2 + cut - .02, -1, 2.1), (.1, 3.4, 2.6))
-    m.box('sheet', (w * .18, d / 2 + 1.7, 2.1), (6, 3.2, 4.2)); m.box('gsheet', (w * .18, d / 2 + 1.75, 4.56), (6.6, 3.9, .12), 0, R(-8)); m.cyl('steel', (w * .36, d / 2 + 1.4, 4.4), .9, 6.6, 'Z', 24); m.cyl('steel', (w * .36, d / 2 + 1.4, 8.0), .5, .7, 'Z', 24); tube(m, 'steel', (w * .36, d / 2 + 1.4, 7.4), (w * .36, 1, h + rise * .9), .22, 14)   # dust house and cyclone
+    m.box('sheet', (w * .18, d / 2 + 1.7, 2.1), (6, 3.2, 4.2)); m.box('gsheet', (w * .18, d / 2 + 1.75, 4.72), (6.6, 3.9, .12), 0, R(-8)); m.cyl('steel', (w * .36, d / 2 + 1.4, 4.4), .9, 6.6, 'Z', 24); m.cyl('steel', (w * .36, d / 2 + 1.4, 8.0), .5, .7, 'Z', 24); tube(m, 'steel', (w * .36, d / 2 + 1.4, 7.4), (w * .36, 1, h + rise * .9), .22, 14)   # dust house and cyclone
     m.save(name)
 mill('PC Mill', 38, 16, 'seam', 91, True); mill('PC Mill 2', 26, 13, 'sheet', 92, False)
 # sorting line: boards run along a roofed deck on legs and drop into bins, packs wait beneath

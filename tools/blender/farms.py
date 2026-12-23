@@ -2,6 +2,7 @@
 # Front -Y, pivot at base centre.
 import os
 _d = os.path.dirname(os.path.abspath(__file__)); _src = open(os.path.join(_d, 'retail.py')).read(); exec(_src[:_src.index('# ---- small shops')])
+M.split = True   # no texture is stretched over a face larger than itself
 def ring_wall(m, c, r, z0, z1, n=48, ribs=0, rc='steel'):
     m.cyl(c, (0, 0, (z0 + z1) / 2), r, z1 - z0, 'Z', n)
 # cattle barn: 40 m long, open sides with feed rails and curtains, ridge open for air

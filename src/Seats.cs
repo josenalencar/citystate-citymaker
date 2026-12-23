@@ -12,6 +12,14 @@ static class Seats {
     ["PC Stand"] = Tiers(Enumerable.Range(0, 4).Select(k => (.645f + .38f * k, 1.1f - .7f * k)).ToArray(), new[] { -3.4f, -2.2f, -1f, .3f, 1.5f, 2.9f }, .37f),
     ["PC Seat steps"] = Tiers(new[] { (.5f, 2.72f), (1f, 1.57f), (1.5f, .42f) }, new[] { -2.9f, -1.7f, -.5f, .8f, 2f, 3f }, .37f),
     ["PC Grandstand"] = Tiers(Enumerable.Range(0, 9).Select(k => (1.16f + .46f * k, 3.5f - .85f * k)).ToArray(), new[] { -10.4f, -8, -5.6f, -2.6f, -.8f, 1.6f, 2.8f, 5.8f, 8.2f, 10.6f }, .37f) };
+  // the models are drawn with their front to -y: x changes sign and y becomes -z
+  static Seat B(float x, float y, float top, float yaw) => S(-x, top - .37f, -y, yaw);
+  static IEnumerable<Seat> Chairs(float y, params float[] xs) => xs.SelectMany(x => new[] { B(x + .85f, y, .46f, 90), B(x - .85f, y, .46f, -90) });
+  static Seats() {
+    Of["PC Shelter"] = new[] { -3.8f, 0, 3.8f }.SelectMany(x => new[] { -1.8f, 1.8f }.SelectMany(y => new[] { -1, 1 }.SelectMany(s => new[] { -.5f, .5f }.Select(e => B(x + e, y + s * .74f, .56f, s > 0 ? 0 : 180))))).ToArray();
+    Of["PC Golf club"] = Chairs(-7.8f, -4.3f, -1.4f, 1.5f, 4.4f).ToArray(); Of["PC Clubhouse"] = Chairs(-5.6f, -10, -7, -4).Concat(Chairs(-7.1f, 0, 4.4f)).Append(B(8.6f, -4.72f, .59f, 0)).Append(B(10, -4.72f, .59f, 0)).ToArray();
+    Of["PC Pool"] = Enumerable.Range(0, 8).Select(k => B(-10.2f + k * 2.35f, -4.4f, .44f, 180)).ToArray(); Of["PC Columbarium"] = new[] { B(-.5f, -1.07f, .54f, 0), B(.5f, -1.07f, .54f, 0) };
+    Of["PC Beach house"] = new[] { -3.7f, -2.7f, -.5f, .5f }.Select(x => B(x, -3, .78f, 0)).ToArray(); }
   static Seat[] Tiers((float top, float z)[] rows, float[] xs, float low) => rows.SelectMany((r, k) => xs.Where((_, i) => (i + k) % 2 == 0).Select(x => S(x, r.top - low, r.z, 0))).ToArray();
   internal static bool Ours(GameObject g) => g != null && g.name.StartsWith("PC ");
   internal static void Give(int index) { var lib = PropsLibrary._.playerProps; if (index < 0 || index >= lib.Count) return; var d = lib[index]; if (d == null || d.prefab == null || d.seats != null && d.seats.Length > 0 || !d.prefab.name.StartsWith("PC ")) return; string n = d.prefab.name; if (n.StartsWith("PC Beach set")) n = "PC Beach set"; if (Of.TryGetValue(n, out var s)) d.seats = s; }

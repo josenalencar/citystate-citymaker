@@ -2,6 +2,7 @@
 # Front -Y, pivot at base centre.
 import os
 _d = os.path.dirname(os.path.abspath(__file__)); _src = open(os.path.join(_d, 'retail.py')).read(); exec(_src[:_src.index('# ---- small shops')])
+M.split = True   # no texture is stretched over a face larger than itself
 # substation: gravel pad in a mesh fence, two transformers with cooling fins and bushings, a busbar frame, a control cabin
 m = M(); w, d = 20, 14; m.box('concrete', (0, 0, .05), (w, d, .16)); m.box('ashlar', (0, 0, .02), (w + .8, d + .8, .1))
 for s in (-1, 1):
@@ -21,7 +22,7 @@ for z in (6.2, 6.75): m.box('steel', (-2.4, 4.3, z), (12.6, .14, .14))
 for k in range(9): x = -7.8 + k * 1.35; [m.cyl('signred', (x, 4.3, 5.4 + q * .11), .13 if q % 2 else .085, .11, 'Z', 14) for q in range(6)]; m.box('dark', (x, 4.3, 5.25), (.22, .22, .3))
 m.box('white2', (7, 1.5, 1.6), (4, 7, 3.0)); m.box('char', (7, 1.5, 3.16), (4.4, 7.4, .16)); m.box('steel', (4.97, .6, 1.25), (.06, 1.2, 2.2)); m.box('dark', (4.97, 3.4, 2.1), (.06, 1.6, .7)); [m.box('steel', (4.93, 3.4, 1.82 + q * .14), (.06, 1.6, .04)) for q in range(5)]; m.box('sun', (4.93, .6, 1.7), (.04, .35, .35)); m.save('PC Substation')
 # clubhouse: brick and glass, a deep roof over a terrace that looks on to the field, changing rooms behind
-m = M(); r = random.Random(95); w, d, h = 24, 9, 3.6; m.box('ashlar', (0, -1.5, .1), (w + 2, d + 6, .22)); m.box('brick', (-7, .4, h / 2 + .15), (10, d - .8, h)); m.box('brick', (9.2, .4, h / 2 + .15), (5.6, d - .8, h))        # changing rooms both sides
+m = M(); r = random.Random(95); w, d, h = 24, 9, 3.6; m.box('ashlar', (0, -1.5, -.04), (w + 2, d + 6, .2)); m.box('brick', (-7, .4, h / 2 + .15), (10, d - .8, h)); m.box('brick', (9.2, .4, h / 2 + .15), (5.6, d - .8, h))        # changing rooms both sides
 for x, bw in ((-7, 10), (9.2, 5.6)):
     for s in (-1, 1): m.box('stone', (x, .4 + s * (d / 2 - .5), h + .32), (bw + .2, .32, .36)); m.box('stone', (x + s * (bw / 2 - .06), .4, h + .32), (.32, d - .6, .36))
     m.box('membrane', (x, .4, h + .2), (bw - .4, d - 1.2, .1))
@@ -34,8 +35,8 @@ m.box('pane', (x0, -d / 2 + .8, hh + .55), (ww - .4, .1, .8)); [m.box('wood', (x
 for x, bw in ((-7, 9.4), (9.6, 5.6)):                                                                                       # lower terrace roofs over the tables
     m.box('char', (x, -d / 2 - 1, 3.05), (bw, 3.2, .16)); m.box('lum', (x, -d / 2 - 1, 2.94), (bw - .3, 3.0, .05)); [m.box('steel', (x + a * (bw / 2 - .3), -d / 2 - 2.4, 1.6), (.12, .12, 2.8)) for a in (-1, 0, 1)]
 m.box('char', (-7, -d / 2 - 2.63, 3.3), (5.6, .08, .75)); words(m, 'SPORTS CLUB', 'white', -7, -d / 2 - 2.69, 3.3, .52)
-for k in range(3): x = -10 + k * 3; table(m, x, -d / 2 - 1.1, 1.0, 1.0); [chair(m, x + a, -d / 2 - 1.1, 90 * a, 'white') for a in (-.85, .85)]
-for x in (0, 4.4): table(m, x, -d / 2 - 2.6, 1.0, 1.0); [chair(m, x + a, -d / 2 - 2.6, 90 * a, 'white') for a in (-.85, .85)]
+for k in range(3): x = -10 + k * 3; table(m, x, -d / 2 - 1.1, 1.0, 1.0); [chair(m, x + a, -d / 2 - 1.1, -math.copysign(math.pi / 2, a), 'white') for a in (-.85, .85)]
+for x in (0, 4.4): table(m, x, -d / 2 - 2.6, 1.0, 1.0); [chair(m, x + a, -d / 2 - 2.6, -math.copysign(math.pi / 2, a), 'white') for a in (-.85, .85)]
 [m.box('sun', (-10.4 + k * 1.15, 1.2, h + .48), (.06, .06, .1)) for k in range(0)]
 for i in range(4):
     for q in range(2): m.box('pv' if 'pv' in PAL else 'pane', (-10.2 + i * 1.9, -.6 + q * 2.2, h + .62), (1.75, 1.5, .06), 0, R(14)); m.box('steel', (-10.2 + i * 1.9, -.1 + q * 2.2, h + .42), (1.5, .08, .4))

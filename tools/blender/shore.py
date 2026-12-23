@@ -2,6 +2,7 @@
 # Front -Y, pivot at base centre. Boats are our own ones from boats.py, lifted out of the water.
 import os
 _d = os.path.dirname(os.path.abspath(__file__)); _src = open(os.path.join(_d, 'retail.py')).read(); exec(_src[:_src.index('# ---- small shops')])
+M.split = True   # no texture is stretched over a face larger than itself
 _b = open(os.path.join(_d, 'boats.py')).read(); exec(_b[:_b.index('for fn in (sailboat')])
 _p = open(os.path.join(_d, 'places2.py')).read(); _i = _p.index('def window('); exec(_p[_i:_p.index('m = M(); w, d, h = 7.4', _i)])
 _save = M.save
@@ -64,13 +65,13 @@ def gab(m, cx, cy, w, d, h, rise, wall, roof, axis='X', over=.6):   # a gabled b
         k = (D / 2 + over) / 2; z = h + rise - rise * k / (D / 2) + .1
         if axis == 'X': m.box(roof, (cx, cy + s * k, z), (W + over * 2, L2, .18), 0, R(-s * a)); quad(m, wall, [(cx + s * W / 2, cy - D / 2, h), (cx + s * W / 2, cy + D / 2, h), (cx + s * W / 2, cy, h + rise)])
         else: v = bmesh.ops.create_cube(m.bm, size=1)['verts']; bmesh.ops.transform(m.bm, matrix=Matrix.Translation(Vector((cx + s * k, cy, z))) @ Matrix.Rotation(R(s * a), 4, 'Y') @ Matrix.Diagonal((L2, W + over * 2, .18, 1)), verts=v); i = m.mi(roof); [setattr(f, 'material_index', i) for f in {f for q in v for f in q.link_faces}]; quad(m, wall, [(cx - D / 2, cy + s * W / 2, h), (cx + D / 2, cy + s * W / 2, h), (cx, cy + s * W / 2, h + rise)])
-m = M(); m.box('stone', (0, -1.6, .12), (34, 17, .24)); gab(m, 0, 1.5, 30, 9, 3.9, 3.0, 'stucco3', 'roof'); gab(m, -9, .4, 8, 12.4, 4.3, 3.0, 'stucco3', 'roof', 'Y'); gab(m, 9.5, .4, 7, 12.4, 4.3, 2.7, 'stucco3', 'roof', 'Y')
+m = M(); m.box('stone', (0, -1.6, -.04), (34, 17, .2)); gab(m, 0, 1.5, 30, 9, 3.9, 3.0, 'stucco3', 'roof'); gab(m, -9, .4, 8, 12.4, 4.3, 3.0, 'stucco3', 'roof', 'Y'); gab(m, 9.5, .4, 7, 12.4, 4.3, 2.7, 'stucco3', 'roof', 'Y')
 for cx, ww in ((-9, 6.4), (9.5, 5.4)): glass(m, cx, -5.84, .3, ww, 3.2, 4, 'white'); m.box('ashlar', (cx, -5.86, .5), (ww + 1.5, .12, .55)); window(m, cx, -5.8, 5.4, 1.1, 1.0, 'y', -1)
 glass(m, 0, -3.05, .3, 9.4, 2.9, 6, 'white'); m.box('roof', (.35, -4.5, 3.55), (11.6, 3.4, .14), 0, R(12)); [m.box('white', (x, -5.75, 1.7), (.2, .2, 3.0)) for x in (-4.6, -1.6, 1.4, 4.4)]; [m.box('ashlar', (x, -5.75, .55), (.5, .5, .75)) for x in (-4.6, -1.6, 1.4, 4.4)]
 for x in (-13, -5.2 + 1, 0, 4.2, 13.5): window(m, x, 6.0, 2.2, 1.4, 1.5, 'y', 1)
 for s in (-1, 1): [window(m, s * 15, y, 2.2, 1.4, 1.5, 'x', s) for y in (0, 3.4)]
 for x in (-3.4, 4.6): m.box('ashlar', (x, 3.6, 5.2), (1.2, 1.2, 5.6)); m.box('stone', (x, 3.6, 8.05), (1.45, 1.45, .2)); [m.cyl('terracotta', (x + e, 3.6, 8.35), .16, .5, 'Z', 14) for e in (-.3, .3)]
-for x in (-4.3, -1.4, 1.5, 4.4): table(m, x, -7.8, 1.0, 1.0); [chair(m, x + a, -7.8, 90 * a, 'white') for a in (-.85, .85)]; umbrella(m, x, -7.8, 'signgreen', 1.35, 2.5)
+for x in (-4.3, -1.4, 1.5, 4.4): table(m, x, -7.8, 1.0, 1.0); [chair(m, x + a, -7.8, -math.copysign(math.pi / 2, a), 'white') for a in (-.85, .85)]; umbrella(m, x, -7.8, 'signgreen', 1.35, 2.5)
 [bush(m, x, -6.7, .5, seed=k) for k, x in enumerate((-13.6, -12.6, -5.5, 5.9, 13.2, 14.2))]; m.box('signgreen', (0, -5.95, 3.02), (4.6, .08, .5)); words(m, 'GOLF CLUB', 'white', 0, -6.0, 3.02, .4); m.save('PC Golf club')
 # driving range: covered bays, each with a mat, a ball bucket and a divider
 m = M(); n = 10; w = n * 2.6; m.box('concrete', (0, 0, .1), (w + .6, 5.4, .2)); m.box('clad', (0, 2.6, 1.6), (w, .16, 3.0)); [m.box('clad', (s * w / 2, .6, 1.6), (.16, 4.0, 3.0)) for s in (-1, 1)]; m.box('seam', (0, -.2, 3.42), (w + 1.2, 6.6, .18), 0, R(-6)); m.box('lum', (0, -.2, 3.3), (w + .8, 6.2, .06), 0, R(-6)); r = random.Random(99)
