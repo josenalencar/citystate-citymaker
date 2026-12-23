@@ -9,7 +9,7 @@ class CarPark {
   internal readonly Place place; internal readonly int[] holder; internal int road = -1; internal float percent; internal bool left; float checkedAt = -99; LotData door;
   internal readonly Vector3 gate, inward, side; internal readonly bool lorries; internal const float LorryTurn = 11.5f; // yards: the same drive for the lorries that load there, longer turns, and they back into their slot
   internal readonly bool docks; internal readonly List<Vector4> slots; // docks: the free doors behind a retail park, for the lorries that deliver to it
-  internal CarPark(Place p, bool back = false) { place = p; docks = back; slots = back ? p.docks : p.bays; lorries = back || p.kind == "Container yard"; holder = Enumerable.Repeat(-1, slots.Count).ToArray(); gate = new Vector3(p.gate.x, p.gate.y, p.gate.z); inward = Quaternion.Euler(0, p.gate.w, 0) * Vector3.forward; side = Vector3.Cross(Vector3.up, inward); }
+  internal CarPark(Place p, bool back = false) { place = p; docks = back; slots = back ? p.docks : p.bays; lorries = back || Workplace.Hauls(p); holder = Enumerable.Repeat(-1, slots.Count).ToArray(); gate = new Vector3(p.gate.x, p.gate.y, p.gate.z); inward = Quaternion.Euler(0, p.gate.w, 0) * Vector3.forward; side = Vector3.Cross(Vector3.up, inward); }
   internal int Taken => holder.Count(h => h >= 0);
   // the street in front of the entrance; looked up again now and then because streets get rebuilt
   internal bool Open() {

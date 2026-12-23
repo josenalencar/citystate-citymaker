@@ -9,7 +9,8 @@ static class Workplace {
   static Place PlaceOf(LotData d) => d == null || d.lotIndex < 0 ? null : SceneryStudio.Places.FirstOrDefault(p => p.lot == d.lotIndex);
   internal static bool Own(LotData d) => d != null && (making != null && ReferenceEquals(making.data, d) || d.estate >= (byte)EstateType.BR && d.estate <= (byte)EstateType.AI && d.state != LotState.Provisional && (d.blockData != null && d.blockData.Length == 0 && d.jobs > 0 || PlaceOf(d) != null));
   internal static bool Own(LotUnit lu) => lu != null && Own(lu.data);
-  internal static int Fleet(LotData d) { var p = PlaceOf(d); return p == null ? 0 : p.kind == "Container yard" ? Mathf.Clamp(p.bays.Count * 2 / 3, 1, 24) : p.docks.Count; } // a retail park is supplied by one lorry for each free dock; the game gives every shop a single one, whatever its size
+  internal static bool Hauls(Place p) => p.kind is "Container yard" or "Timber yard";   // the places where lorries live
+  internal static int Fleet(LotData d) { var p = PlaceOf(d); return p == null ? 0 : Hauls(p) ? Mathf.Clamp(p.bays.Count * 2 / 3, 1, 24) : p.docks.Count; } // a retail park is supplied by one lorry for each free dock; the game gives every shop a single one, whatever its size
   internal static int Jobs(LotData d) { var p = PlaceOf(d); return p != null ? p.jobs : pending > 0 && making != null && ReferenceEquals(making.data, d) ? pending : Mathf.Max(4, d.households?.Length ?? 0); } static int pending;
   static T Get<T>(object o, string n) => (T)o.GetType().GetField(n, Any).GetValue(o); static void Set(object o, string n, object v) => o.GetType().GetField(n, Any).SetValue(o, v); static object Call(object o, string n, params object[] a) => o.GetType().GetMethod(n, Any).Invoke(o, a);
 
