@@ -24,14 +24,15 @@ static class Workplace {
   internal static bool Create(Place pl, Work w) {
     var lt = LotTool._; var ds = lt.lotDesigner; if (lt.enabled || lt.urbanPlannerLots.Count > 0 || lt.preparationLots.Count > 0 || SceneryStudio.Places.Contains(pl)) { last = "the lot tool is busy"; return false; } var gate = new Vector3(w.gate.x, 0, w.gate.z); var into = Quaternion.Euler(0, w.inward, 0) * Vector3.forward;
     var mode = lt.mode; var rci = ds.selectedRCI; float depth = ds.lotDepth.value; float radius = VPIGFloraManager.interactionRadius; bool cursor = VPIGFloraManager.cursorInteraction; bool ok = false; last = "no free frontage at the entrance"; var tried = new List<string>();
-    try { lt.mode = LotTool.ToolMode.Multi; ds.selectedRCI = w.kind == "retail" ? RCI.C : RCI.I; Set(lt, "multiBuilding", true); Markers(gate); int tries = 0;
+    var parks = typeof(LotTool).GetField("park", Any); bool wasPark = parks != null && (bool)parks.GetValue(lt); // game 2.0 draws its parks with the same tool
+    try { parks?.SetValue(lt, false); lt.mode = LotTool.ToolMode.Multi; ds.selectedRCI = w.kind == "retail" ? RCI.C : RCI.I; Set(lt, "multiBuilding", true); Markers(gate); int tries = 0;
       foreach (var spot in Spots(gate)) { if (ok || ++tries > 7) break; foreach (var (cw, cd) in new[] { (3, 3), (4, 3), (3, 4), (2, 3) }) {
           ds.lotDepth.SetValueWithoutNotify(cd); lt.CreateHelperLot(); LotTool.lotPoints.Clear(); Call(lt, "AutoDelimitLot", spot, 0, cw); if (!Get<bool>(lt, "feasible")) { last = Get<string>(lt, "refusal") ?? "not feasible"; tried.Add($"{spot.position.x:0},{spot.position.z:0} {cw}x{cd} {last} {LotTool.lotPoints.Count}p"); continue; }
           var pv = Get<LotUnit>(lt, "lotUnitPreview"); if (!pl.Inside(pv.data.center)) { last = "the lot would lie outside the place"; tried.Add($"{spot.position.x:0},{spot.position.z:0} {cw}x{cd} outside at {pv.data.center.x:0},{pv.data.center.z:0}"); continue; }
           Set(lt, "previewConstructionCost", 0.0); lt.BuildDefinitive(); var lu = lt.preparationLots.LastOrDefault(); if (lu == null) { last = "the lot tool built nothing"; continue; }
           lt.preparationLots.Remove(lu); lt.urbanPlannerLots.Remove(lu); Get<List<LotUnit>>(lt, "provisionalLotOrder").Remove(lu); lt.provisionalLotCosts.Remove(lu); Start(pl, lu, w); ok = true; break; } } }
     catch (Exception e) { last = (e.InnerException ?? e).ToString(); SceneryStudio.I.LogWarning("workplace: " + last); }
-    finally { try { Set(lt, "multiBuilding", false); lt.mode = mode; ds.selectedRCI = rci; ds.lotDepth.SetValueWithoutNotify(depth); Call(lt, "ClearConstructionCostPreview"); Get<LotUnit>(lt, "lotUnitPreview")?.ClearLandUseDecals(); var g = Get<GameObject>(lt, "lotPreview"); if (g != null) UnityEngine.Object.Destroy(g); LotTool.lotPoints.Clear(); Unmark(); LotManager.updateAnchors = false; VPIGFloraManager.interactionRadius = radius; VPIGFloraManager.cursorInteraction = cursor; } catch (Exception e) { SceneryStudio.I.LogWarning("lot tool reset: " + (e.InnerException ?? e)); } }
+    finally { parks?.SetValue(lt, wasPark); try { Set(lt, "multiBuilding", false); lt.mode = mode; ds.selectedRCI = rci; ds.lotDepth.SetValueWithoutNotify(depth); Call(lt, "ClearConstructionCostPreview"); Get<LotUnit>(lt, "lotUnitPreview")?.ClearLandUseDecals(); var g = Get<GameObject>(lt, "lotPreview"); if (g != null) UnityEngine.Object.Destroy(g); LotTool.lotPoints.Clear(); Unmark(); LotManager.updateAnchors = false; VPIGFloraManager.interactionRadius = radius; VPIGFloraManager.cursorInteraction = cursor; } catch (Exception e) { SceneryStudio.I.LogWarning("lot tool reset: " + (e.InnerException ?? e)); } }
     SceneryStudio.I.Log("workplace " + w.kind + ": " + (ok ? $"lot {pl.lot}, {pl.jobs} jobs" : last + " | gate " + gate + " | " + string.Join("; ", tried.Take(12)))); return ok; }
 
   static void Start(Place pl, LotUnit lu, Work w) {
@@ -57,12 +58,13 @@ static class Workplace {
 [HarmonyPatch(typeof(LotData), nameof(LotData.SetJobs))] static class YardFleet { static void Postfix(LotData __instance) { if (Workplace.Own(__instance)) __instance.deliveries = Mathf.Max(__instance.deliveries, Workplace.Fleet(__instance)); } }
 [HarmonyPatch(typeof(LotData), nameof(LotData.BuiltCapacity))] static class PlaceCapacity { [HarmonyPriority(Priority.Last)] static void Postfix(LotData __instance, ref int __result) { if (Workplace.Own(__instance)) __result = Workplace.Jobs(__instance); } }
 // everything the game would put on the lot is left out
-[HarmonyPatch] static class NoDressing {
-  static IEnumerable<MethodBase> TargetMethods() { MethodBase M(Type t, string n) => AccessTools.Method(t, n); yield return M(typeof(LotBuilding), "BuildLotFence"); yield return M(typeof(LotBuilding), "BuildParkingFence"); yield return M(typeof(LotProping), "GatherPropsFromCatalog"); yield return M(typeof(LotProping), "GatherPropsOnParkingGrid"); yield return M(typeof(LotProping), "GatherAndCreateSignsFromCatalog"); }
-  static bool Prefix(LotUnit lu) => !Workplace.Own(lu); }
-[HarmonyPatch] static class NoDressingSteps {
-  static IEnumerable<MethodBase> TargetMethods() { MethodBase M(string n) => AccessTools.Method(typeof(LotProping), n); yield return M("GatherPropsOnBuildingBlocks"); yield return M("GatherAndCreateSigns"); yield return M("InstantiateProps"); yield return M("CreateGroundProps"); }
-  static bool Prefix(LotUnit lu, ref IEnumerator __result) { if (!Workplace.Own(lu)) return true; __result = Workplace.Nothing(); return false; } }
+// (game 1.2 and 2.0 spread this over different functions, some of them step by step in one version and at once in the other: whichever are there are used)
+static class Dressing {
+  static readonly (Type t, string n)[] all = { (typeof(LotBuilding), "BuildLotFence"), (typeof(LotBuilding), "BuildParkingFence"), (typeof(LotProping), "GatherPropsFromCatalog"), (typeof(LotProping), "GatherPropsOnParkingGrid"), (typeof(LotProping), "GatherAndCreateSignsFromCatalog"), (typeof(LotProping), "GatherPropsOnBuildingBlocks"), (typeof(LotProping), "GatherAndCreateSigns"), (typeof(LotProping), "InstantiateProps"), (typeof(LotProping), "CreateGroundProps") };
+  internal static IEnumerable<MethodBase> Of(Type result) { foreach (var (t, n) in all) foreach (var m in t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)) if (m.Name == n && m.ReturnType == result && m.GetParameters().Any(p => p.Name == "lu" && p.ParameterType == typeof(LotUnit))) yield return m; }
+}
+[HarmonyPatch] static class NoDressing { static IEnumerable<MethodBase> TargetMethods() => Dressing.Of(typeof(void)); static bool Prefix(LotUnit lu) => !Workplace.Own(lu); }
+[HarmonyPatch] static class NoDressingSteps { static IEnumerable<MethodBase> TargetMethods() => Dressing.Of(typeof(IEnumerator)); static bool Prefix(LotUnit lu, ref IEnumerator __result) { if (!Workplace.Own(lu)) return true; __result = Workplace.Nothing(); return false; } }
 [HarmonyPatch(typeof(LotBuilding), nameof(LotBuilding.InstantiateBlocks))] static class NoStructure { static bool Prefix(LotBuilding __instance, LotUnit lu, ref IEnumerator __result) { if (!Workplace.Own(lu)) return true; __instance.ClearConstructionSite(lu); __result = Workplace.Nothing(); return false; } }
 [HarmonyPatch] static class NoParkingGround {
   static IEnumerable<MethodBase> TargetMethods() { yield return AccessTools.Method(typeof(LotUnit), "TerraformUnderParkingLot"); yield return AccessTools.Method(typeof(LotUnit), "CombineParking"); }

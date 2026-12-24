@@ -2,6 +2,14 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-24
+
+### Fixed
+
+- Citymaker loads again with Update 2.0 of the game, which came out on the same evening as 1.1.0. It stopped with "Citymaker failed to load" before.
+- Fences, paths and their preview use the new fence tool of Update 2.0.
+- Workplaces are laid out correctly after the game's own park tool was used.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
