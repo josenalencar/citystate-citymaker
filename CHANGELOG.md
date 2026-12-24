@@ -2,9 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] - unreleased
-
-<!-- Draft. Before release: keep only the lines that were seen working in the game. -->
+## [1.1.0] - 2026-12-23
 
 ### Added
 
