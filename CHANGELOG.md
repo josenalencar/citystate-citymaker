@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Orchards are planted in close rows with grass between them.
 - Nature reserves have wooden boardwalks, with a lookout tower or a timber shelter in the middle instead of a bandstand.
 - All water in the places has the same dark blue.
+- Squares and market squares have a third of the lamp posts they had.
 - The Points button is now called Draw and comes first. After painting it becomes Edit corners.
 - When the ground is too steep, the message says how much height is allowed and which places follow the hill.
 
