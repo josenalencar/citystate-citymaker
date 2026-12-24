@@ -27,7 +27,7 @@ public partial class StudioTool {
   void OnEnable() => StudioBar.Refresh();
   void OnDisable() { Cancel(); cursor.Clear(); if (PropTool._ != null) PropTool._.constructionCostToolTip.Hide(); if (ToolManager._ != null) ToolManager._.proceduralButtonSelector.SetActive(false); StudioBar.Refresh(); }
   internal void Cancel() { Abort(); ClearGhosts(); ring.Clear(); entries.Clear(); asking = asked = false; gripSide = -1; pieces.Clear(); holes.Clear(); others.Clear(); area = null; undo.Clear(); plan = null; problem = null; waiting = stroke = closed = false; grab = -1; stage = Stage.Drawing; edge.Clear(); StudioBar.Refresh(); }
-  void ClearGhosts() { foreach (var g in ghosts) if (g != null) Destroy(g); ghosts.Clear(); items.Clear(); ShowGrowth(); }
+  void ClearGhosts() { foreach (var g in ghosts) if (g != null) { if (g.name == "paving preview" || g.name == "ground preview") Destroy(g.GetComponent<MeshFilter>().sharedMesh); Destroy(g); } ghosts.Clear(); Disperse(); items.Clear(); ShowGrowth(); }
   static float Reach => Mathf.Clamp(Metropolis_Camera._.transform.position.y * .02f, 3, 12); // how near a corner counts as on it, wider from high up
 
   void Update() {

@@ -34,6 +34,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Removing the mod no longer stops a city from loading. Everything built with Citymaker disappears and the city goes on. If you install it again later, you start from scratch. **Open and save an older city once with 1.1 before you remove the mod.**
 - The Citymaker button no longer jumps to the right, sometimes out of sight, while the menu slides open or is scrolled.
 - A city still loads, with the right seats, after another mod with models is removed.
+- Beach loungers face the water, also on beaches you already built.
+- The preview of a large farm no longer slows the game down while you draw or reshape it.
+- Car park previews on uneven ground no longer show stepped slabs with grass between them, and flat paving no longer throws a dark line along its joints.
 
 ### Not tested
 

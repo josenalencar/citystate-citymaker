@@ -3,7 +3,7 @@
 import os, math
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'helpers.py')).read())
 R = math.radians
-REG.update({'gold': (1216, 96, 1248, 224, 0), 'gold2': (1696, 6816, 1728, 6880, 0), 'mossrock': (5140, 4110, 6130, 5000, 0), 'redwood': (3090, 20, 4080, 1004, 0), 'earth': (4110, 14, 5106, 1010, 0), 'tar': (6160, 3300, 7150, 4080, 0), 'straw': (5134, 1040, 6130, 1290, 0), 'steelsheet': (14, 1040, 1010, 1980, 0), 'greysheet': (1040, 1040, 2036, 2030, 0),
+REG.update({'gold': (1216, 96, 1248, 224, 0), 'gold2': (1696, 6816, 1728, 6880, 0), 'mossrock': (5140, 4110, 6130, 5000, 0), 'redwood': (3090, 20, 4080, 1004, 0), 'earth': (4110, 14, 5106, 1010, 0), 'tar': (6240, 3380, 7070, 3990, 0), 'straw': (5134, 1040, 6130, 1290, 0), 'steelsheet': (14, 1040, 1010, 1980, 0), 'greysheet': (1040, 1040, 2036, 2030, 0),
             'tileroof': (5132, 12, 6132, 1012, 0), 'panes': (7180, 520, 8180, 1010, 0), 'plaster': (5130, 4110, 6130, 4700, 0), 'lightstone': (7180, 4110, 8180, 5106, 0), 'hedge2': (4108, 7180, 6132, 8180, 0), 'canvasw': (5130, 6150, 5131, 6151, 0)})
 PAL.update({'pitch': (0.40, 0.56, 0.22), 'pitch2': (0.45, 0.62, 0.26), 'ear': (0.8, 0.6, 0.25), 'ear2': (0.80, 0.68, 0.42), 'ear3': (0.88, 0.78, 0.55), 'courtblue': (0.13, 0.27, 0.42), 'courtred': (0.55, 0.22, 0.13), 'plank': (0.42, 0.28, 0.2), 'red': (0.55, 0.12, 0.08), 'hull': (0.88, 0.88, 0.86), 'trim': (0.10, 0.18, 0.38), 'tarmac': (0.17, 0.17, 0.18), 'line': (0.86, 0.86, 0.84), 'hay': (0.72, 0.56, 0.28), 'earth': (0.17, 0.11, 0.06), 'sheet': (0.6, 0.61, 0.62), 'gsheet': (0.3, 0.33, 0.37),
             'pane': (0.12, 0.17, 0.2), 'kerb': (0.6, 0.59, 0.56), 'turf': (0.2, 0.3, 0.1), 'clay': (0.62, 0.3, 0.17), 'rock': (0.5, 0.49, 0.46), 'tractor': (0.62, 0.1, 0.06), 'sun': (0.85, 0.65, 0.08), 'aqua': (0.10, 0.45, 0.55)})
@@ -149,8 +149,8 @@ m = M(); r = random.Random(4); [tuft(m, 'reeds' if k % 3 else 'grass', r.uniform
 # ---- beach
 def beachset(c1, c2, name):
     m = M()
-    for x in (-.85, .85): lounger(m, x, .1, math.pi, 'white', c1 if x < 0 else c2); m.box('white', (x, -.75, .42), (.5, .3, .02))
-    m.cyl('white', (0, .35, 1.2), .028, 2.4, 'Z', 10); dome(m, (c1, 'white'), 0, .35, 2.25, 1.35, .45, 14); m.cyl('wood', (0, -.35, .42), .26, .04, 'Z', 18); m.cyl('wood', (0, -.35, .2), .04, .42, 'Z', 8); m.box(c2, (.1, 1.15, .02), (.8, .5, .02), .2); m.save(name)
+    for x in (-.85, .85): lounger(m, x, -.1, 0, 'white', c1 if x > 0 else c2); m.box('white', (x, .75, .42), (.5, .3, .02))   # feet to -y, the side that looks at the water
+    m.cyl('white', (0, -.35, 1.2), .028, 2.4, 'Z', 10); dome(m, (c1, 'white'), 0, -.35, 2.25, 1.35, .45, 14); m.cyl('wood', (0, .35, .42), .26, .04, 'Z', 18); m.cyl('wood', (0, .35, .2), .04, .42, 'Z', 8); m.box(c2, (-.1, -1.15, .02), (.8, .5, .02), .2); m.save(name)
 beachset('red', 'sun', 'PC Beach set'); beachset('aqua', 'cream', 'PC Beach set blue'); beachset('sun', 'orange', 'PC Beach set yellow')
 m = M()   # lifeguard station on stilts with a ramp
 for x in (-1.0, 1.0):

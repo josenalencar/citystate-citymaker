@@ -54,15 +54,15 @@ for k in range(n):
 yb = .5 - n * rd
 PAL.update({'fall1': (.10, .19, .20), 'fall2': (.14, .235, .245), 'fall3': (.20, .30, .31), 'fall4': (.36, .45, .46)})
 rw = random.Random(17)
-for k in range(n):   # the water falls as one smooth sheet: the tone changes only from top to bottom, soft waves across catch the light, a thin line of foam lies at the foot
-    z = (k + 1) * RISE / n; y0 = .5 - (n - k) * rd; hf = RISE / n if k else RISE / n - .2; C = 40; ph = rw.uniform(0, 6)
+for k in range(n):   # the water falls as one smooth sheet: the tone changes only from top to bottom, a thin line of foam lies at the foot
+    z = (k + 1) * RISE / n; y0 = .5 - (n - k) * rd; hf = RISE / n if k else RISE / n - .2; C = 1; ph = rw.uniform(0, 6)
     rows = [(0, .03, 'fall2'), (.0, -.03, None), (.10, -.055, None), (.35, -.075, None), (.68, -.088, None), (.9, -.1, None), (1, -.12, None)]; tone = ['fall3', 'fall2', 'fall1', 'fall1', 'fall2', 'fall3']
     def at(c, r):
-        x = -1.5 + 3 * c / C; d, y, _ = rows[r]; amp = .013 * min(1, d * 3); return (x, y0 + y + amp * (math.sin(x * 9 + ph) + .6 * math.sin(x * 21 + ph * 2)), z - .005 - hf * d)
+        x = -1.5 + 3 * c / C; d, y, _ = rows[r]; amp = 0; return (x, y0 + y + amp * (math.sin(x * 9 + ph) + .6 * math.sin(x * 21 + ph * 2)), z - .005 - hf * d)
     for r in range(len(rows) - 1):
-        for c in range(C): quad(m, tone[r], [at(c, r), at(c, r + 1), at(c + 1, r + 1), at(c + 1, r)])
+        for c in range(C): quad(m, 'pondw', [at(c, r), at(c, r + 1), at(c + 1, r + 1), at(c + 1, r)])
     zf = z - RISE / n - .01 if k else .212
-    for q in range(46): sph(m, 'fall4' if q % 5 == 0 else 'fall3', (-1.46 + 2.92 * q / 45 + rw.uniform(-.02, .02), y0 - .125 - rw.random() ** 2 * .05, zf), rw.uniform(.022, .042), .3)
+    for q in range(46): sph(m, 'coping' if q % 4 == 0 else 'pondw', (-1.46 + 2.92 * q / 45 + rw.uniform(-.02, .02), y0 - .125 - rw.random() ** 2 * .05, zf), rw.uniform(.022, .042), .3)
 for s in (-1, 1): m.box('ashlar', (s * (W_ / 2 + .2), (yb + .5) / 2, RISE / 2), (.4, .5 - yb, RISE + .8)); m.box('coping', (s * (W_ / 2 + .2), (yb + .5) / 2, RISE + .44), (.5, .6 - yb, .1))
 m.box('ashlar', (0, yb - 1.1, -.18), (W_ + 1.6, 2.2, .64)); m.box('coping', (0, yb - 1.1, .16), (W_ + 1.7, 2.3, .07)); m.box('pondw', (0, yb - 1.05, .19), (W_ + 1.0, 1.7, .04)); m.save('PC Cascade')
 # end pillar with a lantern

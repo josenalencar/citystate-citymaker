@@ -3,15 +3,38 @@ using System; using System.Collections.Generic; using System.Linq; using Harmony
 
 partial class StudioTool {
   const float Over = .12f;
-  // the surface the preview lies on: the level it will get, or today's ground where that is higher
-  float Top(float x, float z) => K.level ? Mathf.Max(plane + (plan == null ? 0 : plan.Rise(new V(x, z))), H(new Vector3(x, 0, z))) + Over : H(new Vector3(x, 0, z));
+  // the surface the preview lies on: the level it will get. Where today's ground still sticks out above that level, a soft swell carries the preview over it
+  float Top(float x, float z) => K.level ? plane + (plan == null ? 0 : plan.Rise(new V(x, z))) + Swell(x, z) + Over : H(new Vector3(x, 0, z));
   Vector3 Drape(V p) { var v = At(p, false); if (K.level) v.y = Top(p.x, p.z); return v; }
-  // a piece of the preview: flat ones lean with the hill, the others stand clear of it
-  void GhostOn(Prop p, GameObject pf, Vector3 at, float yaw) {
-    Ghost(pf, at, yaw); if (!K.level || p.wet) return; var t = ghosts[ghosts.Count - 1].transform; float floor = plane + plan.Rise(p); if (p.still) { t.position = at + Vector3.up * Over; return; } float hx = Mathf.Max(p.w / 2, .3f), hz = Mathf.Max(p.d / 2, .3f); var q = Quaternion.Euler(0, yaw, 0);
+  float[] swell; int swX, swZ, swW, swH; const int SwS = 2; bool swells;
+  float Swell(float x, float z) { if (!swells) return 0; float fx = Mathf.Clamp((x - swX) / SwS, 0, swW - 1.001f), fz = Mathf.Clamp((z - swZ) / SwS, 0, swH - 1.001f); int ix = (int)fx, iz = (int)fz, k = iz * swW + ix; fx -= ix; fz -= iz; return (swell[k] * (1 - fx) + swell[k + 1] * fx) * (1 - fz) + (swell[k + swW] * (1 - fx) + swell[k + swW + 1] * fx) * fz; }
+  // how far the ground stands above the level, widened by 10 m and then smoothed over 8 m: never below the ground, and without a crease
+  System.Collections.IEnumerator Swelling() {
+    swells = false; if (!K.level) yield break; const int M = 14; swX = Mathf.FloorToInt(ring.Min(v => v.x)) - M; swZ = Mathf.FloorToInt(ring.Min(v => v.z)) - M; swW = Mathf.CeilToInt((ring.Max(v => v.x) + M - swX) / SwS) + 2; swH = Mathf.CeilToInt((ring.Max(v => v.z) + M - swZ) / SwS) + 2; var a = new float[swW * swH]; bool any = false; var pl = Ring(ring);
+    for (int z = 0; z < swH; z++) for (int x = 0; x < swW; x++) { if (Late) yield return null; var v = new Vector3(swX + x * SwS, 0, swZ + z * SwS); bool near = pl.Inside(v) || pl.Inside(v + new Vector3(3, 0, 0)) || pl.Inside(v - new Vector3(3, 0, 0)) || pl.Inside(v + new Vector3(0, 0, 3)) || pl.Inside(v - new Vector3(0, 0, 3)); if (!near) continue; float d = H(v) - plane - plan.Rise(new V(v.x, v.z)); if (d > .02f) { a[z * swW + x] = d; any = true; } }
+    if (!any) yield break; float[] Pass(float[] f, int r, bool most, bool along) { var g = new float[f.Length]; for (int z = 0; z < swH; z++) for (int x = 0; x < swW; x++) { float m = 0; for (int k = -r; k <= r; k++) { int px = along ? Mathf.Clamp(x + k, 0, swW - 1) : x, pz = along ? z : Mathf.Clamp(z + k, 0, swH - 1); float q = f[pz * swW + px]; m = most ? Mathf.Max(m, q) : m + q; } g[z * swW + x] = most ? m : m / (2 * r + 1); } return g; }
+    foreach (var (r, most) in new[] { (5, true), (2, false), (2, false) }) foreach (bool along in new[] { true, false }) { a = Pass(a, r, most, along); if (Late) yield return null; } swell = a; swells = true; }
+
+  // the pieces are handed to the game's own way of drawing props: many at once, lighter models far away. As separate objects a farm took the game from 40 frames a second to 8
+  object crowd; readonly List<(GameObject pf, Matrix4x4 m, int size)> queue = new List<(GameObject, Matrix4x4, int)>();
+  void Stand(GameObject pf, int k, Vector3 at, Quaternion q) => queue.Add((pf, Matrix4x4.TRS(at, q, pf.transform.localScale), PropsLibrary._.playerProps[k].propSize));
+  void Crowd() { FloorDone(); if (queue.Count == 0) return; crowd ??= new object(); VPIGPropManager.BeginBatch(); try { foreach (var (pf, m, size) in queue) VPIGPropManager.Register(crowd, pf, m, size); } finally { queue.Clear(); VPIGPropManager.EndBatch(); } }
+  void Disperse() { queue.Clear(); fv.Clear(); fn.Clear(); ft.Clear(); fu.Clear(); fi.Clear(); if (crowd == null) return; if (VPIGPropManager._ != null) VPIGPropManager.Unregister(crowd); crowd = null; }
+
+  // paving over a swell: every corner of every slab goes to the smooth surface, so neighbours meet
+  readonly List<Vector3> fv = new List<Vector3>(), fn = new List<Vector3>(); readonly List<Vector4> ft = new List<Vector4>(); readonly List<Vector2> fu = new List<Vector2>(); readonly List<int> fi = new List<int>();
+  static readonly Dictionary<Mesh, (Vector3[] v, Vector3[] n, Vector4[] t, Vector2[] u, int[] i)> cut = new Dictionary<Mesh, (Vector3[], Vector3[], Vector4[], Vector2[], int[])>();
+  void Floor(Mesh m, Vector3 at, Quaternion q, float level) { if (!cut.TryGetValue(m, out var c)) cut[m] = c = (m.vertices, m.normals, m.tangents, m.uv, m.triangles); int b = fv.Count; bool tan = c.t.Length == c.v.Length, uv = c.u.Length == c.v.Length;
+    for (int i = 0; i < c.v.Length; i++) { var v = at + q * c.v[i]; v.y += Top(v.x, v.z) - level; fv.Add(v); fn.Add(q * c.n[i]); var t = tan ? c.t[i] : new Vector4(1, 0, 0, 1); var d = q * new Vector3(t.x, t.y, t.z); ft.Add(new Vector4(d.x, d.y, d.z, t.w)); fu.Add(uv ? c.u[i] : default); } foreach (int i in c.i) fi.Add(b + i); if (fv.Count > 60000) FloorDone(); }
+  void FloorDone() { if (fv.Count == 0) return; var m = new Mesh { name = "paving preview", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(fv); m.SetNormals(fn); m.SetTangents(ft); m.SetUVs(0, fu); m.SetTriangles(fi, 0); m.RecalculateBounds(); var o = new GameObject("paving preview") { layer = 2 }; o.AddComponent<MeshFilter>().sharedMesh = m; var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = Assets._.Props0; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; ghosts.Add(o); fv.Clear(); fn.Clear(); ft.Clear(); fu.Clear(); fi.Clear(); }
+
+  // a piece of the preview: flat ones follow the surface, the others stand clear of it
+  void GhostOn(Prop p, GameObject pf, int k, Vector3 at, float yaw) {
+    var q = Quaternion.Euler(0, yaw, 0); if (!K.level || p.wet) { Stand(pf, k, at, q); return; } float floor = plane + plan.Rise(p); if (p.still) { Stand(pf, k, at + Vector3.up * Over, q); return; } float hx = Mathf.Max(p.w / 2, .3f), hz = Mathf.Max(p.d / 2, .3f);
     float S(float a, float b) { var v = at + q * new Vector3(a * hx, 0, b * hz); return Top(v.x, v.z); }
-    if (p.flat || hx > 14 && p.name != "PC Stadium") { float e = S(1, 0), w = S(-1, 0), n = S(0, 1), s = S(0, -1), c = S(0, 0); var up = new Vector3(-(e - w) / (2 * hx), 1, -(n - s) / (2 * hz)).normalized; at.y += Mathf.Max(c, (e + w + n + s) / 4) - floor; t.SetPositionAndRotation(at, q * Quaternion.FromToRotation(Vector3.up, up)); return; }
-    float high = floor + Over; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) high = Mathf.Max(high, S(a * .9f, b * .9f)); at.y += high - floor; t.position = at; }
+    if (p.flat || hx > 14 && p.name != "PC Stadium") { var mesh = pf.GetComponent<MeshFilter>().sharedMesh; if (swells && p.flat && mesh.vertexCount < 3000 && mesh.isReadable) { Floor(mesh, at, q, floor); return; }
+      float e = S(1, 0), w = S(-1, 0), n = S(0, 1), s = S(0, -1), c = S(0, 0); var up = new Vector3(-(e - w) / (2 * hx), 1, -(n - s) / (2 * hz)).normalized; at.y += Mathf.Max(c, (e + w + n + s) / 4) - floor; Stand(pf, k, at, q * Quaternion.FromToRotation(Vector3.up, up)); return; }
+    float high = floor + Over; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) high = Mathf.Max(high, S(a * .9f, b * .9f)); at.y += high - floor; Stand(pf, k, at, q); }
 
   // ---- wild growth inside the outline is not drawn while the preview stands; nothing about the city changes
   struct Plant0 { public TerrainID id; public Vector2 pos; public int cell, slot; public byte kind; public VPIGPackedMatrix m; }
@@ -33,3 +56,8 @@ partial class StudioTool {
     growth.Clear(); }
   public static string TestGrowth() { var t = SceneryStudio.Tool; int live = 0; foreach (var g in t.growth) if (g.id.cellPrototype[g.cell] == g.kind) live++; return $"hidden {t.growth.Count} still theirs {live}"; }
 }
+
+// flat paving casts no shadow: side by side the slabs only darkened each other's edges, a black line along every row of a car park
+[HarmonyPatch(typeof(VPIGPropManager), nameof(VPIGPropManager.Register))] static class PavingNoShadow {
+  static readonly HashSet<GameObject> seen = new HashSet<GameObject>();
+  static void Prefix(GameObject prefab) { if (prefab == null || !seen.Add(prefab) || !prefab.name.StartsWith("PC ") || !prefab.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null || f.sharedMesh.bounds.max.y > .2f) return; var d = PropsLibrary._.allProps.Find(x => x != null && x.prefab == prefab); if (d != null) d.noShadows = true; } }
