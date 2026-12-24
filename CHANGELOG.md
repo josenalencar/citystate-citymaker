@@ -69,6 +69,7 @@ First release, made for Citystate Metropolis Early Access v1.2.
 - Farms, yards and retail parks that work as workplaces, and car parks that cars use.
 - One click with the bulldozer removes a whole place.
 
+[1.1.0]: https://github.com/josenalencar/citystate-citymaker/releases/tag/v1.1.0
 [1.0.2]: https://github.com/josenalencar/citystate-citymaker/releases/tag/v1.0.2
 [1.0.1]: https://github.com/josenalencar/citystate-citymaker/releases/tag/v1.0.1
 [1.0.0]: https://github.com/josenalencar/citystate-citymaker/releases/tag/v1.0.0
